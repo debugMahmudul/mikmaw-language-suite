@@ -12,21 +12,86 @@
  *   The dictionary supports animated opening using Framer-Motion and allows users
  *   to click an animal image to reveal its Mi'kmaq word and translation.
  *
+ * Layout notes:
+ *   The scroll image and the dictionary content sit in one square "paper box". The box is a
+ *   CSS size container, so every size inside it uses cqw units (1cqw = 1% of the box width).
+ *   Because the words and the scroll grow and shrink together, the three rows of animals
+ *   always stay on the paper at any screen size or browser zoom level. Each word label keeps
+ *   its space in the grid even while hidden, so showing a label never covers another row.
+ *
  * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Revised: Nov 2026 – reworked layout so all rows and labels stay on the scroll at any zoom.
  */
 
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { Dictionary_Words } from "../Dictionary_Words";
 import DictionaryBackground from "../Islandgame-images/DictionaryBackground.png";
 import Background from '../Islandgame-images/StartScreenBackground.png';
 
-const Dictionary = ({CloseModal, response, content, language = "english"}) => {
-    const [showWord, setShowWord] = useState(null);
+/* ---------------------------- GLOBAL CONSTANTS ---------------------------- */
 
-    function toggleImage(index){
-        setShowWord(showWord === index ? null : index);
+// Shared font for the dictionary title, subtitle and Mi'kmaq words.
+const TITAN_ONE_STYLE = { fontFamily: '"Titan One", sans-serif' };
+
+// Size of the square paper box, and the container setting that makes cqw units work inside it.
+//   60rem – largest size on big screens (the old fixed 960px).
+//   120vh – the visible scroll covers about 77% of the box height, so this keeps the whole
+//           scroll on screen on short laptop screens and when zoomed in.
+//   190vw – lets the box grow past the screen width on narrow phones so the words stay readable
+//           (only the curled ends of the scroll are cropped).
+const PAPER_BOX_STYLE = {
+    width: 'min(60rem, 120vh, 190vw)',
+    containerType: 'inline-size',
+};
+
+/* -------------------------------- COMPONENTS -------------------------------- */
+
+/**
+ * WordCard
+ * Shows one animal picture. Clicking the picture shows or hides the label with the
+ * Mi'kmaq word and English translation underneath it.
+ *
+ * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Revised: Nov 2026 – moved out of Dictionary; the label now keeps its space while hidden.
+ */
+const WordCard = ({ entry, isLabelShown, onToggleLabel }) => (
+    <div className={'flex flex-col items-center'}>
+        <img src={entry.img} alt={entry.name}
+             className={'w-[6cqw] h-[6cqw] object-contain cursor-pointer transition-transform hover:-translate-y-[0.5cqw]'}
+             onClick={() => onToggleLabel(entry.word)}/>
+
+        {/* Hidden with `invisible` (not removed) so the row height never changes. */}
+        <div className={`mt-[0.3cqw] max-w-full px-[0.8cqw] py-[0.3cqw] text-center leading-tight bg-[#fdf6e3] border-2 border-amber-800 rounded-[0.6cqw] shadow-lg ${isLabelShown ? 'visible' : 'invisible'}`}>
+            <p className={'text-[1.6cqw] text-amber-900'} style={TITAN_ONE_STYLE}>{entry.word}</p>
+            <p className={'text-[1.25cqw] text-amber-700 font-bold'}>{entry.english}</p>
+        </div>
+    </div>
+);
+
+/**
+ * Dictionary
+ * Full-screen modal that shows the scroll with the dictionary title and the animal grid.
+ * `response === null` shows every word; otherwise only the words found in `response`.
+ *
+ * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Revised: Nov 2026 – scroll and content share one scaling box; removed duplicated grid code.
+ */
+const Dictionary = ({CloseModal, response, content, language = "english"}) => {
+    // Mi'kmaq word whose label is open, or null when every label is hidden.
+    const [selectedWord, setSelectedWord] = useState(null);
+
+    // Words to show. Recalculated only when `response` changes, not on every label click.
+    const visibleWords = useMemo(() => {
+        if (response === null) {
+            return Dictionary_Words;
+        }
+        return Dictionary_Words.filter((entry) => response.some((answer) => answer.Word === entry.word));
+    }, [response]);
+
+    function toggleWordLabel(word) {
+        setSelectedWord((currentWord) => (currentWord === word ? null : word));
     }
 
     return (
@@ -36,85 +101,46 @@ const Dictionary = ({CloseModal, response, content, language = "english"}) => {
             <style>
                 {`@import url('https://fonts.googleapis.com/css2?family=Titan+One&display=swap');`}
             </style>
-            <motion.div className={'absolute origin-bottom w-[95%] sm:w-2/3 lg:w-1/3 h-[85vh] flex items-center justify-center'}
+
+            {/* PAPER BOX – square box that holds the scroll; all sizes inside are relative to it. */}
+            <motion.div className={'relative shrink-0 aspect-square origin-bottom'}
+                        style={PAPER_BOX_STYLE}
                         initial={{scaleX:0 }} animate={{scaleX:1}}
                         exit={{scaleX:0}}
                         transition={{duration:0.8,ease:"easeOut"}}>
 
-                {/* BACKGROUND SCROLL IMAGE */}
+                {/* BACKGROUND SCROLL IMAGE – turned sideways to fill the box. */}
                 <img src={DictionaryBackground} alt={'Dictionary Background'}
-                     className={'relative inset-0 size-96 object-contain z-0'}
-                     style={{transform: 'rotate(90deg) scale(2.5)', transformOrigin:'center center'}}/>
+                     className={'absolute inset-0 w-full h-full object-contain rotate-90 z-0'}/>
 
-                {/* CONTENT CONTAINER
-                    - CHANGED pt-24 to pt-36 (Mobile) and sm:pt-44 (Tablet/Desktop)
-                    - This pushes everything down onto the actual paper area.
-                */}
-                <div className={'z-10 absolute flex flex-col w-[90%] h-full justify-start content-center pt-40 sm:pt-44'}>
+                {/* CONTENT – placed on the flat part of the paper (between its top and bottom
+                    edges and away from the curled ends). Positions are % of the paper box. */}
+                <div className={'absolute z-10 left-1/4 top-[28.5%] w-1/2 flex flex-col'}>
                     {/* Header Section */}
-                    <div className={'w-full flex justify-between items-center border-b-2 border-amber-900/20 pb-2 mb-2 -mt-4'}>
-                        <div className="w-8"></div>
-                        <h2 className={'text-2xl sm:text-3xl text-amber-900 drop-shadow-sm text-center'}
-                            style={{ fontFamily: '"Titan One", sans-serif' }}>
+                    <div className={'w-full flex justify-between items-center border-b-2 border-amber-900/20 pb-[0.5cqw] mb-[0.5cqw]'}>
+                        <div className={'w-[3cqw]'}></div>
+                        <h2 className={'text-[2.6cqw] leading-tight text-amber-900 drop-shadow-sm text-center'}
+                            style={TITAN_ONE_STYLE}>
                             {content.islandDictionary}
                         </h2>
-                        <span onClick={CloseModal} className={'cursor-pointer text-amber-900 hover:text-red-600 hover:scale-110 transition-transform'}>
-                            <IoClose size={32}/>
+                        <span onClick={CloseModal} className={'text-[3cqw] cursor-pointer text-amber-900 hover:text-red-600 hover:scale-110 transition-transform'}>
+                            <IoClose/>
                         </span>
                     </div>
 
-                    <p className={'text-center text-lg text-amber-800 mb-2 shadow-2xl shadow-amber-950'} style={{ fontFamily: '"Titan One", sans-serif' }}>
+                    <p className={'text-center text-[1.7cqw] leading-tight text-amber-800 mb-[1cqw] shadow-2xl shadow-amber-950'}
+                       style={TITAN_ONE_STYLE}>
                         {content.animalsOfIslandLabel}
                     </p>
 
-                    {/* SCROLLABLE GRID AREA
-                        - Added mt-2 to give space between the text and the animals.
-                    */}
-                    <div className={'w-full h-[55%] mt-2 overflow-y-hidden scrollbar-thin scrollbar-thumb-amber-700 scrollbar-track-transparent px-2'}>
-                        {response === null ? (
-                            <div className={'grid grid-cols-3 gap-y-8 justify-items-center pt-2'}>
-                                {Dictionary_Words.map((words, idx)=>(
-                                    <div key={idx} className={'flex flex-col relative items-center'}>
-                                        <img src={words.img} alt={words.name}
-                                             className={'w-14 h-14 sm:w-16 sm:h-16 object-contain cursor-pointer hover:-translate-y-2 transition-transform'}
-                                             onClick={() => toggleImage(idx)}/>
-                                        {showWord === idx && (
-                                            <div className={'absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-[#fdf6e3] border-2 border-amber-800 rounded-lg px-2 py-1 z-50 w-max shadow-lg'}>
-                                                <p className={'text-sm text-amber-900'} style={{ fontFamily: '"Titan One", sans-serif' }}>{words.word}</p>
-                                                <p className={'text-xs text-amber-700 font-bold'}>
-                                                    {words.english}
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className={'grid grid-cols-3 gap-y-6 justify-items-center pt-2'}>
-                                {Dictionary_Words.map((words, index)=> {
-                                    const displayImage = response.some(ans=> ans.Word === words.word);
-                                    return (
-                                        <div key={index} className={`${displayImage ? "block": "hidden"}`}>
-                                            {displayImage && (
-                                                <div className={'flex flex-col relative items-center'}>
-                                                    <img src={words.img} alt={words.name}
-                                                         className={'w-14 h-14 sm:w-16 sm:h-16 object-contain cursor-pointer hover:-translate-y-2 transition-transform'}
-                                                         onClick={() => toggleImage(index)}/>
-                                                    {showWord === index && (
-                                                        <div className={'absolute -bottom-10 left-1/2 transform -translate-x-1/2 bg-[#fdf6e3] border-2 border-amber-800 rounded-lg px-2 py-1 z-50 w-max shadow-lg'}>
-                                                            <p className={'text-sm text-amber-900'} style={{ fontFamily: '"Titan One", sans-serif' }}>{words.word}</p>
-                                                            <p className={'text-xs text-amber-700 font-bold'}>
-                                                                {words.english}
-                                                            </p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        )}
+                    {/* ANIMAL GRID – 3 columns; nothing is clipped, every row and label stays visible. */}
+                    <div className={'grid grid-cols-3 gap-y-[0.6cqw] justify-items-center'}>
+                        {visibleWords.map((entry) => (
+                            <WordCard key={entry.word}
+                                      entry={entry}
+                                      isLabelShown={selectedWord === entry.word}
+                                      onToggleLabel={toggleWordLabel}/>
+                        ))}
                     </div>
                 </div>
             </motion.div>

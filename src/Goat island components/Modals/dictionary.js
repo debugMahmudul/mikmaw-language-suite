@@ -25,9 +25,9 @@
 
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { IoClose } from "react-icons/io5";
 import { Dictionary_Words } from "../Dictionary_Words";
 import DictionaryBackground from "../Islandgame-images/DictionaryBackground.png";
+import ExitDoorIcon from "../Islandgame-images/exitDoor.png";
 import Background from '../Islandgame-images/StartScreenBackground.png';
 
 /* ---------------------------- GLOBAL CONSTANTS ---------------------------- */
@@ -44,6 +44,12 @@ const TITAN_ONE_STYLE = { fontFamily: '"Titan One", sans-serif' };
 const PAPER_BOX_STYLE = {
     width: 'min(60rem, 120vh, 190vw)',
     containerType: 'inline-size',
+};
+
+// Uses the exit-door picture as a mask, so the icon takes the element's background colour.
+const EXIT_ICON_STYLE = {
+    WebkitMask: `url(${ExitDoorIcon}) center / contain no-repeat`,
+    mask: `url(${ExitDoorIcon}) center / contain no-repeat`,
 };
 
 /* -------------------------------- COMPONENTS -------------------------------- */
@@ -77,6 +83,7 @@ const WordCard = ({ entry, isLabelShown, onToggleLabel }) => (
  *
  * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
  * Revised: Nov 2026 – scroll and content share one scaling box; removed duplicated grid code.
+ * Revised: Dec 2026 – replaced the X with an exit-door icon (client request).
  */
 const Dictionary = ({CloseModal, response, content, language = "english"}) => {
     // Mi'kmaq word whose label is open, or null when every label is hidden.
@@ -118,14 +125,14 @@ const Dictionary = ({CloseModal, response, content, language = "english"}) => {
                 <div className={'absolute z-10 left-1/4 top-[28.5%] w-1/2 flex flex-col'}>
                     {/* Header Section */}
                     <div className={'w-full flex justify-between items-center border-b-2 border-amber-900/20 pb-[0.5cqw] mb-[0.5cqw]'}>
-                        <div className={'w-[3cqw]'}></div>
+                        <div className={'w-[5cqw] shrink-0'}></div>
                         <h2 className={'text-[2.6cqw] leading-tight text-amber-900 drop-shadow-sm text-center'}
                             style={TITAN_ONE_STYLE}>
                             {content.islandDictionary}
                         </h2>
-                        <span onClick={CloseModal} className={'text-[3cqw] cursor-pointer text-amber-900 hover:text-red-600 hover:scale-110 transition-transform'}>
-                            <IoClose/>
-                        </span>
+                        <span onClick={CloseModal} role={'button'} aria-label={'Exit dictionary'}
+                              className={'w-[5cqw] h-[5cqw] -mt-[1.75cqw] shrink-0 self-end cursor-pointer bg-amber-900 hover:scale-110 transition-transform'}
+                              style={EXIT_ICON_STYLE}/>
                     </div>
 
                     <p className={'text-center text-[1.7cqw] leading-tight text-amber-800 mb-[1cqw] shadow-2xl shadow-amber-950'}

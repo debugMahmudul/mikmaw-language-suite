@@ -24,6 +24,7 @@ const HintsComponent = ({close, question, numHints, content, language = "english
     const [showTranslation, setShowTranslation] = useState(false);
 
     // Plays the hint word once when the hint screen opens; playHint() replays it.
+    // For now no hint word has a recording (see wordAudio.js), so nothing plays.
     const playHint = useWordAudio(getHintAudio(question.Hint));
 
     // One tap: hear the hint word again and show the English.

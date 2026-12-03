@@ -10,34 +10,28 @@
  *   The audio is kept in this separate file instead of inside questions.js so
  *   that the word data and the sound files can be changed independently.
  *
- *   NOTE - PLACEHOLDERS: the files in ./audio/placeholder are computer-voice
- *   stand-ins made with Windows text-to-speech. They do NOT pronounce the words
- *   correctly. Replace each one with a real recording of a Mi'kmaw speaker
- *   (saved as an MP3 in ./audio, for example ./audio/deer.mp3) and update the
- *   import below. Do not release the app with the placeholders.
+ *   ANIMAL WORDS: the files in ./audio (deer.mp3, fox.mp3, ...) are REAL
+ *   recordings of a Mi'kmaw speaker, sent by the team on Dec 3. Each word was
+ *   cut out of one longer recording (goatisland.m4a) and saved as an MP3.
+ *
+ *   HINT WORDS HAVE NO SOUND FOR NOW: we have no real recordings of the hint
+ *   words yet, and the old computer-voice placeholders said them wrong, so
+ *   HINT_AUDIO below is empty and the hint screen plays no sound. When real
+ *   recordings arrive, save them as MP3s in ./audio (for example
+ *   ./audio/hint-fast.mp3), import them, and add them to HINT_AUDIO.
  *
  * Author(s): Mahmudul Hasan Hamim (A00466507)
  */
 
-import Deer from "./audio/placeholder/deer.wav";
-import Fox from "./audio/placeholder/fox.wav";
-import Bunny from "./audio/placeholder/bunny.wav";
-import Bear from "./audio/placeholder/bear.wav";
-import Beaver from "./audio/placeholder/beaver.wav";
-import Moose from "./audio/placeholder/moose.wav";
-import Porcupine from "./audio/placeholder/porcupine.wav";
-import Raccoon from "./audio/placeholder/raccoon.wav";
-import Eagle from "./audio/placeholder/eagle.wav";
-
-import HintFast from "./audio/placeholder/hint-fast.wav";
-import HintRed from "./audio/placeholder/hint-red.wav";
-import HintHop from "./audio/placeholder/hint-hop.wav";
-import HintBig from "./audio/placeholder/hint-big.wav";
-import HintWood from "./audio/placeholder/hint-wood.wav";
-import HintAntler from "./audio/placeholder/hint-antler.wav";
-import HintSharp from "./audio/placeholder/hint-sharp.wav";
-import HintSneak from "./audio/placeholder/hint-sneak.wav";
-import HintFlies from "./audio/placeholder/hint-flies.wav";
+import Deer from "./audio/deer.mp3";
+import Fox from "./audio/fox.mp3";
+import Bunny from "./audio/bunny.mp3";
+import Bear from "./audio/bear.mp3";
+import Beaver from "./audio/beaver.mp3";
+import Moose from "./audio/moose.mp3";
+import Porcupine from "./audio/porcupine.mp3";
+import Raccoon from "./audio/raccoon.mp3";
+import Eagle from "./audio/eagle.mp3";
 
 import CorrectAnswerSound from "../components/audio/congratulatory.mp3";
 import TryAgainSound from "../components/audio/tryagain.mp3";
@@ -71,18 +65,14 @@ export function getWordAudio(word) {
 // Global constant: the Audio Recording for each Mi'kmaw hint word
 // (MVP: "each question word and hint word plays a recording").
 // The key must match the question's "Hint" in questions.js exactly.
-// These are placeholders too - same rules as WORD_AUDIO above.
-export const HINT_AUDIO = {
-    "sune'wit": HintFast,
-    "megwe'g": HintRed,
-    "wenaqja't": HintHop,
-    "mesgilg": HintBig,
-    "gmu'j": HintWood,
-    "ugsmu'l": HintAntler,
-    "gi'g": HintSharp,
-    "gimiet": HintSneak,
-    "alaqsing": HintFlies,
-};
+// EMPTY FOR NOW (Dec 3): no real hint recordings yet - see the note at the
+// top of this file. getHintAudio() returns null, so no sound plays.
+// When recordings arrive, add one line per hint word, for example:
+//     "sune'wit": HintFast,    (fast - deer)
+// The other hint words are: megwe'g (red), wenaqja't (hop), mesgilg (big),
+// gmu'j (wood), ugsmu'l (antler), gi'g (sharp), gimiet (sneak around),
+// alaqsing (flies around - spelling to be checked by a Mi'kmaw speaker).
+export const HINT_AUDIO = {};
 
 /**
  * Finds the Audio Recording for a Mi'kmaw hint word.

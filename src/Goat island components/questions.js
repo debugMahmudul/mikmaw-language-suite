@@ -11,7 +11,7 @@
  *       - A hint in Mi'kmaq and English
  *       - Animal facts (3 per animal) shown as rewards for correct progress
  * Author: Kimone Barrett (A00454699), Mark Louis Tabudlong A00468931
- * Eagle (kitpu) added by: Mahmudul Hasan Hamim
+ * Eagle (kitpu) added by: Mahmudul Hasan Hamim (A00466507)
  */
 
 import Bear from "./Islandgame-images/bear.png";

@@ -21,6 +21,7 @@ import { GiPawPrint, GiTiedScroll } from "react-icons/gi";
 import PlayFlag from "./Islandgame-images/playflag.png";
 import MaleWalkGif from "./Islandgame-images/boy_walk.gif";
 import FemaleWalkGif from "./Islandgame-images/girl_walk.gif";
+import BookFlippingGif from "./Islandgame-images/book_flipping.gif";
 import { GOAT_ISLAND_LANGUAGE } from "./GoatIslandLanguageContent";
 import Background from "./Islandgame-images/Island.png";
 import CheckMark from "./Islandgame-images/checkmark.png";
@@ -222,6 +223,7 @@ const TRAIL_WAYPOINTS = {
 
 const PERCENT_WALK_SPEED = 10; // ~10% of map per second
 const PIXEL_WALK_SPEED = 240;
+const SAVE_STORAGE_KEY = "goat_island_save_v1";
 
 function parseCoord(value, fallback = 0) {
     if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
@@ -254,11 +256,43 @@ function shuffleQuestions(array) {
     return shuffled;
 }
 
+function readLocalSave() {
+    try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+    } catch {
+        return null;
+    }
+}
+
+function writeLocalSave(data) {
+    try {
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(data));
+    } catch {
+        // Ignore storage quota errors
+    }
+}
+
 const GoatIslandGame = () => {
     const content = GOAT_ISLAND_LANGUAGE.english;
+    const savedData = useMemo(() => readLocalSave(), []);
+
+    const hasSavedProgress = useMemo(
+        () => Array.isArray(savedData?.completedLandmarks) && savedData.completedLandmarks.some(Boolean),
+        [savedData]
+    );
 
     const [shuffledArray, setShuffledArray] = useState(() => shuffleQuestions(Questions));
-    const [completedLandmarks, setCompletedLandmarks] = useState(new Array(Landmarks.length).fill(false));
+    const [completedLandmarks, setCompletedLandmarks] = useState(() => {
+        if (
+            Array.isArray(savedData?.completedLandmarks) &&
+            savedData.completedLandmarks.length === Landmarks.length
+        ) {
+            return savedData.completedLandmarks.map(Boolean);
+        }
+        return new Array(Landmarks.length).fill(false);
+    });
     const nextIndex = completedLandmarks.findIndex(isCompleted => isCompleted === false);
     const [pendingAdvanceIndex, setPendingAdvanceIndex] = useState(null);
     const [currentQuestion, setCurrentQuestion] = useState(null);
@@ -266,40 +300,118 @@ const GoatIslandGame = () => {
     const [showRemainingAttempts, setShowRemainingAttempts] = useState(null);
     const isCompleted = nextIndex === -1 && shuffledArray.length > 0;
     const isGameOver = isCompleted || currentQuestion?.isGameOverDueToFailure;
+
+    const [isLoadingSaveFile, setIsLoadingSaveFile] = useState(() => hasSavedProgress);
     const [gameStarted, setGameStarted] = useState(false);
-    const [selectedCharacter, setSelectedCharacter] = useState("female");
+    const [selectedCharacter, setSelectedCharacter] = useState(() =>
+        savedData?.selectedCharacter === "male" ? "male" : "female"
+    );
     const [hoveredCharacter, setHoveredCharacter] = useState(null);
     const [attempts, setAttempts] = useState(0);
-    const [score, setScore] = useState(0);
-    const [numHints, setAvailableHints] = useState(0);
+    const [score, setScore] = useState(() =>
+        typeof savedData?.score === "number" ? savedData.score : 0
+    );
+    const [numHints, setAvailableHints] = useState(() =>
+        typeof savedData?.numHints === "number" ? savedData.numHints : 0
+    );
     const [showHints, setShowHint] = useState(null);
     const [noHints, setNoHints] = useState(null);
     const MAX_HINTS = 3;
     const MAX_ATTEMPTS = 2;
-    const [showImage, setShowImage] = useState([]);
+    const [showImage, setShowImage] = useState(() =>
+        Array.isArray(savedData?.unlockedWords) ? savedData.unlockedWords : []
+    );
     const [openDictionaryModal, setOpenDictionaryModal] = useState(false);
     const activeQuestion = currentQuestion !== null ? currentQuestion.question : null;
     const activeIndex = currentQuestion?.activeIndex;
     const responseY = currentQuestion?.y || 0;
     const responseX = currentQuestion?.x || 0;
     const [openFactModal, setOpenFactModal] = useState(false);
-    const [correctStreak, setCorrectStreak] = useState(0);
+    const [correctStreak, setCorrectStreak] = useState(() =>
+        typeof savedData?.correctStreak === "number" ? savedData.correctStreak : 0
+    );
 
-    // Mouse waypoint editor state
-    const [isEditingWaypoints, setIsEditingWaypoints] = useState(false);
-    const [editorSegment, setEditorSegment] = useState(1);
-    const [draggingPointIdx, setDraggingPointIdx] = useState(null);
-    const [customWaypoints, setCustomWaypoints] = useState(TRAIL_WAYPOINTS);
-    const [copiedWaypoints, setCopiedWaypoints] = useState(false);
-    const [previewRunId, setPreviewRunId] = useState(0);
+    // Save animation refs
+    const [isSavingProgress, setIsSavingProgress] = useState(false);
+    const saveTimerRef = useRef(null);
+    const loadSaveTimerRef = useRef(null);
 
-    const customWaypointsRef = useRef(customWaypoints);
+    const startLoadingSaveTransition = useCallback(() => {
+        setIsLoadingSaveFile(true);
+        setGameStarted(false);
+        if (loadSaveTimerRef.current) {
+            clearTimeout(loadSaveTimerRef.current);
+        }
+        loadSaveTimerRef.current = setTimeout(() => {
+            setIsLoadingSaveFile(false);
+            setGameStarted(true);
+        }, 1400);
+    }, []);
+
     useEffect(() => {
-        customWaypointsRef.current = customWaypoints;
-    }, [customWaypoints]);
+        if (hasSavedProgress) {
+            startLoadingSaveTransition();
+        }
+        return () => {
+            if (saveTimerRef.current) {
+                clearTimeout(saveTimerRef.current);
+            }
+            if (loadSaveTimerRef.current) {
+                clearTimeout(loadSaveTimerRef.current);
+            }
+        };
+    }, [hasSavedProgress, startLoadingSaveTransition]);
+
+    const showBookSaveAnimation = useCallback(() => {
+        setIsSavingProgress(true);
+        if (saveTimerRef.current) {
+            clearTimeout(saveTimerRef.current);
+        }
+        saveTimerRef.current = setTimeout(() => {
+            setIsSavingProgress(false);
+        }, 1400);
+    }, []);
+
+    const saveGameSnapshot = useCallback(
+        (override = {}, { animate = true } = {}) => {
+            const payload = {
+                version: 1,
+                savedAt: new Date().toISOString(),
+                selectedCharacter: override.selectedCharacter ?? selectedCharacter,
+                completedLandmarks: override.completedLandmarks ?? completedLandmarks,
+                score: override.score ?? score,
+                attempts: override.attempts ?? attempts,
+                numHints: override.numHints ?? numHints,
+                correctStreak: override.correctStreak ?? correctStreak,
+                unlockedWords: override.unlockedWords ?? showImage,
+            };
+
+            writeLocalSave(payload);
+            if (animate) {
+                showBookSaveAnimation();
+            }
+            return payload;
+        },
+        [
+            selectedCharacter,
+            completedLandmarks,
+            score,
+            attempts,
+            numHints,
+            correctStreak,
+            showImage,
+            showBookSaveAnimation,
+        ]
+    );
 
     // Token movement & arrival blip state
-    const initialLandmark = useMemo(() => Landmarks[0] || { x: 0, y: 0 }, []);
+    const initialLandmark = useMemo(() => {
+        if (nextIndex > 0 && Landmarks[nextIndex]) {
+            return Landmarks[nextIndex];
+        }
+        return Landmarks[0] || { x: 0, y: 0 };
+    }, [nextIndex]);
+
     const [pos, setPos] = useState({
         x: parseCoord(initialLandmark.x, 0),
         y: parseCoord(initialLandmark.y, 0),
@@ -319,103 +431,9 @@ const GoatIslandGame = () => {
     const clampedTokenTop = pos.unitY === "%" ? Math.max(minTokenTopPercent, pos.y) : pos.y;
     const clampedTokenTopPx = pos.unitY === "px" ? Math.max(150, pos.y) : null;
 
-    const activeSegmentIndex = isEditingWaypoints
-        ? editorSegment
-        : (nextIndex > 0 ? nextIndex : 1);
-    const currentSegmentPoints = customWaypoints[activeSegmentIndex] || [];
-
-    useEffect(() => {
-        if (nextIndex > 0) {
-            setEditorSegment(nextIndex);
-        }
-    }, [nextIndex]);
-
-    const getRelativePercentCoords = useCallback((clientX, clientY, containerEl) => {
-        if (!containerEl) return { x: "0.0%", y: "0.0%" };
-        const rect = containerEl.getBoundingClientRect();
-        const pctX = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-        const pctY = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-        return {
-            x: `${pctX.toFixed(1)}%`,
-            y: `${pctY.toFixed(1)}%`,
-        };
-    }, []);
-
-    const handleMapClickForWaypoint = (e) => {
-        if (!isEditingWaypoints || draggingPointIdx !== null) return;
-        const coords = getRelativePercentCoords(e.clientX, e.clientY, e.currentTarget);
-
-        setCustomWaypoints((prev) => {
-            const existing = prev[activeSegmentIndex] || [];
-            return {
-                ...prev,
-                [activeSegmentIndex]: [...existing, coords],
-            };
-        });
-    };
-
-    const handleMapMouseMoveForWaypoint = (e) => {
-        if (!isEditingWaypoints || draggingPointIdx === null) return;
-        const coords = getRelativePercentCoords(e.clientX, e.clientY, e.currentTarget);
-
-        setCustomWaypoints((prev) => {
-            const existing = [...(prev[activeSegmentIndex] || [])];
-            if (!existing[draggingPointIdx]) return prev;
-            existing[draggingPointIdx] = coords;
-            return {
-                ...prev,
-                [activeSegmentIndex]: existing,
-            };
-        });
-    };
-
-    const handleRemoveWaypoint = (e, pointIdx) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setCustomWaypoints((prev) => {
-            const existing = [...(prev[activeSegmentIndex] || [])];
-            existing.splice(pointIdx, 1);
-            return {
-                ...prev,
-                [activeSegmentIndex]: existing,
-            };
-        });
-    };
-
-    const handleClearSegmentWaypoints = (e) => {
-        e.stopPropagation();
-        setCustomWaypoints((prev) => ({
-            ...prev,
-            [activeSegmentIndex]: [],
-        }));
-    };
-
-    const handlePreviewSegmentWalk = (e) => {
-        e.stopPropagation();
-        const startFlag = Landmarks[Math.max(0, activeSegmentIndex - 1)] || initialLandmark;
-        setPos({
-            x: parseCoord(startFlag.x, 0),
-            y: parseCoord(startFlag.y, 0),
-            unitX: getUnit(startFlag.x),
-            unitY: getUnit(startFlag.y),
-        });
-        setPreviewRunId((n) => n + 1);
-    };
-
-    const handleCopyWaypointsCode = async () => {
-        const formatted = `const TRAIL_WAYPOINTS = ${JSON.stringify(customWaypoints, null, 4)};`;
-        try {
-            await navigator.clipboard.writeText(formatted);
-            setCopiedWaypoints(true);
-            setTimeout(() => setCopiedWaypoints(false), 1800);
-        } catch {
-            console.log(formatted);
-        }
-    };
-
     // Normal gameplay walk effect: follow only custom waypoints for the segment (fallback to targetLandmark only if none exist)
     useEffect(() => {
-        if (isEditingWaypoints || !gameStarted || isGameOver || nextIndex === -1 || !Landmarks[nextIndex]) {
+        if (!gameStarted || isGameOver || nextIndex === -1 || !Landmarks[nextIndex]) {
             setIsMoving(false);
             return;
         }
@@ -445,7 +463,7 @@ const GoatIslandGame = () => {
             unitY: originUnitY,
         };
 
-        const segPoints = customWaypointsRef.current[nextIndex] || [];
+        const segPoints = TRAIL_WAYPOINTS[nextIndex] || [];
         const rawPoints = segPoints.length > 0 ? segPoints : [targetLandmark];
         const queue = rawPoints.map((pt) => {
             const unitX = getUnit(pt.x);
@@ -515,95 +533,10 @@ const GoatIslandGame = () => {
 
         rafId = requestAnimationFrame(step);
         return () => cancelAnimationFrame(rafId);
-    }, [gameStarted, isGameOver, nextIndex, isEditingWaypoints, initialLandmark]);
-
-    // Manual preview walk inside Waypoint Editor
-    useEffect(() => {
-        if (!isEditingWaypoints || previewRunId === 0 || !Landmarks[activeSegmentIndex]) {
-            return;
-        }
-
-        const startFlag = Landmarks[Math.max(0, activeSegmentIndex - 1)] || initialLandmark;
-        const targetLandmark = Landmarks[activeSegmentIndex];
-        const originUnitX = getUnit(startFlag.x);
-        const originUnitY = getUnit(startFlag.y);
-        const originPt = {
-            x: clampCoord(parseCoord(startFlag.x, 0), originUnitX),
-            y: clampCoord(parseCoord(startFlag.y, 0), originUnitY),
-            unitX: originUnitX,
-            unitY: originUnitY,
-        };
-
-        const segPoints = customWaypointsRef.current[activeSegmentIndex] || [];
-        const rawPoints = segPoints.length > 0 ? segPoints : [targetLandmark];
-        const queue = rawPoints.map((pt) => {
-            const unitX = getUnit(pt.x);
-            const unitY = getUnit(pt.y);
-            return {
-                x: clampCoord(parseCoord(pt.x, 0), unitX),
-                y: clampCoord(parseCoord(pt.y, 0), unitY),
-                unitX,
-                unitY,
-            };
-        });
-
-        setPos(originPt);
-
-        let queueIdx = 0;
-        const speed = queue[0]?.unitX === "%" ? PERCENT_WALK_SPEED : PIXEL_WALK_SPEED;
-        let rafId;
-        let lastTime = performance.now();
-
-        const step = (now) => {
-            const dt = Math.min((now - lastTime) / 1000, 0.05);
-            lastTime = now;
-
-            setPos((prev) => {
-                const currentGoal = queue[queueIdx];
-                if (!currentGoal) {
-                    setIsMoving(false);
-                    return prev;
-                }
-
-                const dx = currentGoal.x - prev.x;
-                const dy = currentGoal.y - prev.y;
-                const dist = Math.hypot(dx, dy);
-
-                if (dist <= 0.6) {
-                    const reachedPoint = {
-                        x: currentGoal.x,
-                        y: currentGoal.y,
-                        unitX: currentGoal.unitX,
-                        unitY: currentGoal.unitY,
-                    };
-                    queueIdx += 1;
-                    if (queueIdx >= queue.length) {
-                        setIsMoving(false);
-                    }
-                    return reachedPoint;
-                }
-
-                setFlipX(dx < 0);
-                setIsMoving(true);
-
-                const moveDist = Math.min(dist, speed * dt);
-                return {
-                    x: clampCoord(prev.x + (dx / dist) * moveDist, currentGoal.unitX),
-                    y: clampCoord(prev.y + (dy / dist) * moveDist, currentGoal.unitY),
-                    unitX: currentGoal.unitX,
-                    unitY: currentGoal.unitY,
-                };
-            });
-
-            rafId = requestAnimationFrame(step);
-        };
-
-        rafId = requestAnimationFrame(step);
-        return () => cancelAnimationFrame(rafId);
-    }, [previewRunId, isEditingWaypoints, activeSegmentIndex, initialLandmark]);
+    }, [gameStarted, isGameOver, nextIndex, initialLandmark]);
 
     const startGame = useCallback(() => {
-        const startSpot = Landmarks[0] || { x: 0, y: 0 };
+        const startSpot = (nextIndex >= 0 && Landmarks[nextIndex]) ? Landmarks[nextIndex] : (Landmarks[0] || { x: 0, y: 0 });
         const unitX = getUnit(startSpot.x);
         const unitY = getUnit(startSpot.y);
         setPos({
@@ -616,12 +549,13 @@ const GoatIslandGame = () => {
         setHasArrivedAtCurrentFlag(true);
         setPendingAdvanceIndex(null);
         setFlipX(false);
+        setIsLoadingSaveFile(false);
         setGameStarted(true);
-        setAvailableHints(MAX_HINTS);
-    }, []);
+        setAvailableHints(prev => (prev > 0 ? prev : MAX_HINTS));
+    }, [nextIndex]);
 
     function handleImageClick(index) {
-        if (isEditingWaypoints || isMoving || !hasArrivedAtCurrentFlag || index !== nextIndex) return;
+        if (isMoving || !hasArrivedAtCurrentFlag || index !== nextIndex) return;
         const questionData = shuffledArray[nextIndex];
         const landmark = Landmarks[index];
 
@@ -639,20 +573,36 @@ const GoatIslandGame = () => {
             if (isCorrect) {
                 const index = currentQuestion.activeIndex;
                 const nextStreak = correctStreak + 1;
+                const nextScore = score + 1;
+                const nextUnlocked = [...showImage, response];
+                const updatedCompleted = [...completedLandmarks];
+                updatedCompleted[index] = true;
 
                 setPendingAdvanceIndex(index);
                 setAnsweredCorrectly(true);
                 setCurrentQuestion(null);
                 setAttempts(0);
-                setScore(prevScore => prevScore + 1);
-                setShowImage(prev => [...prev, response]);
+                setScore(nextScore);
+                setShowImage(nextUnlocked);
+                setCompletedLandmarks(updatedCompleted);
 
+                const streakToSave = nextStreak >= 3 ? 0 : nextStreak;
                 if (nextStreak >= 3) {
                     setOpenFactModal(true);
                     setCorrectStreak(0);
                 } else {
                     setCorrectStreak(nextStreak);
                 }
+
+                saveGameSnapshot(
+                    {
+                        completedLandmarks: updatedCompleted,
+                        score: nextScore,
+                        correctStreak: streakToSave,
+                        unlockedWords: nextUnlocked,
+                    },
+                    { animate: true }
+                );
             } else {
                 const newAttempts = attempts + 1;
                 setAttempts(newAttempts);
@@ -666,7 +616,7 @@ const GoatIslandGame = () => {
                 }
             }
         },
-        [attempts, correctStreak, currentQuestion]
+        [attempts, completedLandmarks, correctStreak, currentQuestion, saveGameSnapshot, score, showImage]
     );
 
     function handleCorrectAnswerContinue() {
@@ -688,6 +638,11 @@ const GoatIslandGame = () => {
         const startSpot = Landmarks[0] || { x: 0, y: 0 };
         const unitX = getUnit(startSpot.x);
         const unitY = getUnit(startSpot.y);
+        try {
+            localStorage.removeItem(SAVE_STORAGE_KEY);
+        } catch {
+            // Ignore storage errors
+        }
         setCompletedLandmarks(new Array(Landmarks.length).fill(false));
         setPendingAdvanceIndex(null);
         setShuffledArray(() => shuffleQuestions(Questions));
@@ -699,9 +654,9 @@ const GoatIslandGame = () => {
         setShowHint(null);
         setNoHints(null);
         setShowRemainingAttempts(null);
+        setIsLoadingSaveFile(false);
         setGameStarted(false);
         setHoveredCharacter(null);
-        setDraggingPointIdx(null);
         setShowImage([]);
         setCorrectStreak(0);
         setIsMoving(false);
@@ -732,6 +687,20 @@ const GoatIslandGame = () => {
             className={"h-screen w-full flex relative inset-0 justify-center items-center bg-cover bg-center bg-no-repeat overflow-hidden"}
             style={{ backgroundImage: `url(${Background})` }}
         >
+            {/* FLIPPING PAGES SAVE INDICATOR (BOTTOM-RIGHT) */}
+            {isSavingProgress && (
+                <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg bg-amber-50/95 border border-amber-500 px-2.5 py-1.5 shadow-lg pointer-events-none">
+                    <img
+                        src={BookFlippingGif}
+                        alt="Saving progress..."
+                        className="w-8 h-7 object-contain"
+                    />
+                    <span className="font-comic font-bold text-amber-900 text-xs">
+                        Saving...
+                    </span>
+                </div>
+            )}
+
             {/*DICTIONARY AND HINTS*/}
             <div className={"inset-0 absolute pointer-events-none z-20 p-3"}>
                 <GiPawPrint
@@ -778,6 +747,17 @@ const GoatIslandGame = () => {
                         score={score}
                         length={Landmarks.length}
                         content={content}
+                    />
+                </div>
+            ) : isLoadingSaveFile ? (
+                <div className="z-20 flex items-center gap-3 rounded-2xl bg-amber-50/95 border-2 border-amber-500 px-6 py-4 shadow-xl">
+                    <span className="text-xl font-bold font-comic text-amber-950">
+                        Loading save file
+                    </span>
+                    <img
+                        src={BookFlippingGif}
+                        alt="Loading save file"
+                        className="w-10 h-9 object-contain"
                     />
                 </div>
             ) : !gameStarted ? (
@@ -839,109 +819,19 @@ const GoatIslandGame = () => {
                     />
                 </div>
             ) : (
-                <div
-                    className={`w-full h-full relative ${isEditingWaypoints ? "cursor-crosshair" : ""}`}
-                    onClick={handleMapClickForWaypoint}
-                    onMouseMove={handleMapMouseMoveForWaypoint}
-                    onMouseUp={() => setDraggingPointIdx(null)}
-                >
-                    {/*MOUSE WAYPOINT EDITOR CONTROLS*/}
-                    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setIsEditingWaypoints((prev) => {
-                                    const nextState = !prev;
-                                    if (nextState) setIsMoving(false);
-                                    return nextState;
-                                });
-                                setDraggingPointIdx(null);
-                            }}
-                            className="px-3 py-2 rounded-lg bg-slate-900/90 text-white text-xs font-bold shadow cursor-pointer"
-                        >
-                            {isEditingWaypoints ? "Exit Trail Editor" : "Edit Trail Points"}
-                        </button>
-
-                        {isEditingWaypoints && (
-                            <>
-                                <select
-                                    value={editorSegment}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) => setEditorSegment(Number(e.target.value))}
-                                    className="px-2 py-2 rounded-lg bg-white text-slate-900 text-xs font-bold shadow cursor-pointer"
-                                >
-                                    {Landmarks.map((_, idx) =>
-                                        idx === 0 ? null : (
-                                            <option key={idx} value={idx}>
-                                                Flag {idx - 1} → Flag {idx}
-                                            </option>
-                                        )
-                                    )}
-                                </select>
-
-                                <button
-                                    type="button"
-                                    onClick={handlePreviewSegmentWalk}
-                                    className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold shadow cursor-pointer"
-                                >
-                                    Preview Walk
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handleClearSegmentWaypoints}
-                                    className="px-3 py-2 rounded-lg bg-rose-500 text-white text-xs font-bold shadow cursor-pointer"
-                                >
-                                    Clear Seg
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleCopyWaypointsCode();
-                                    }}
-                                    className="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold shadow cursor-pointer"
-                                >
-                                    {copiedWaypoints ? "Copied!" : "Copy Waypoints"}
-                                </button>
-                            </>
-                        )}
-                    </div>
-
-                    {/*DRAGGABLE WAYPOINT PINS FOR ACTIVE SEGMENT*/}
-                    {isEditingWaypoints &&
-                        currentSegmentPoints.map((pt, idx) => (
-                            <div
-                                key={`${activeSegmentIndex}-${idx}`}
-                                onMouseDown={(e) => {
-                                    e.stopPropagation();
-                                    setDraggingPointIdx(idx);
-                                }}
-                                onContextMenu={(e) => handleRemoveWaypoint(e, idx)}
-                                title={`Point ${idx + 1} (${pt.x}, ${pt.y}) — Drag to move, Right-click to remove`}
-                                style={{ left: pt.x, top: pt.y }}
-                                className="w-6 h-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-600 border-2 border-white text-white text-xs font-bold flex items-center justify-center shadow cursor-grab active:cursor-grabbing z-30 select-none"
-                            >
-                                {idx + 1}
-                            </div>
-                        ))}
-
+                <div className="w-full h-full relative">
                     {/*CONTAINER FOR QUESTIONS*/}
                     <div className="w-full flex justify-center items-center mt-4 absolute top-0 left-0 z-20">
                         <QuestionHeader currentQuestion={activeQuestion} content={content} />
                     </div>
 
-                    {/* ALL FLAGS VISIBLE IN TRAIL EDITOR MODE; NORMAL VISIBILITY DURING GAMEPLAY */}
+                    {/* LANDMARKS */}
                     {Landmarks.map((landmark, index) => {
                         const isTargetFlag = index === nextIndex;
-                        const shouldBlip = !isEditingWaypoints && isTargetFlag && hasArrivedAtCurrentFlag && !isMoving && !hideToken;
-                        const isVisible = isEditingWaypoints
-                            ? true
-                            : currentQuestion
-                                ? false
-                                : (isTargetFlag || completedLandmarks[index]);
+                        const shouldBlip = isTargetFlag && hasArrivedAtCurrentFlag && !isMoving && !hideToken;
+                        const isVisible = currentQuestion
+                            ? false
+                            : (isTargetFlag || completedLandmarks[index]);
 
                         return (
                             <div key={index}>
@@ -950,7 +840,7 @@ const GoatIslandGame = () => {
                                      ${shouldBlip ? "animate-pulse scale-105" : ""}
                                      ${activeIndex === index
                                             ? ""
-                                            : (hideToken || isEditingWaypoints || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag
+                                            : (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag
                                                 ? "cursor-not-allowed"
                                                 : "hover:scale-105 hover:cursor-pointer"
                                             )
@@ -964,18 +854,12 @@ const GoatIslandGame = () => {
                                         visibility: isVisible ? "visible" : "hidden"
                                     }}
                                     onClick={(e) => {
-                                        if (hideToken || isEditingWaypoints || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag) return;
+                                        if (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag) return;
                                         e.stopPropagation();
                                         handleImageClick(index);
                                     }}
                                     data-cy={`landmark-${index}`}
-                                >
-                                    {isEditingWaypoints && (
-                                        <span className="px-1.5 py-0.5 -mt-2 rounded bg-slate-900/90 text-white text-[10px] font-bold shadow">
-                                            Flag {index}
-                                        </span>
-                                    )}
-                                </div>
+                                />
                             </div>
                         );
                     })}

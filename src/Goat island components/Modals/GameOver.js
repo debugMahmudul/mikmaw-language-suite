@@ -80,9 +80,9 @@ const GameOver = ({isCompleted, resetGame, score, length, content, language}) =>
                     </div>
                 </div>
             </div>
-            <div className={'inset-0 absolute flex justify-between items-center pointer-events-none'}>
-                <img src={Boy} alt={'Boy'} className={'size-72 animate-bounce'}/>
-                <img src={Girl} alt={'Girl'} className={'size-72 animate-bounce'}/>
+            <div className={'inset-0 absolute flex justify-between items-center translate-y-12 pointer-events-none'}>
+                <img src={Boy} alt={'Boy'} className={'size-72 animate-bounce object-contain'}/>
+                <img src={Girl} alt={'Girl'} className={'size-72 animate-bounce object-contain'}/>
             </div>
         </div>
     )

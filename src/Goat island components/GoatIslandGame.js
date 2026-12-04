@@ -314,6 +314,11 @@ const GoatIslandGame = () => {
     const activeIdleImage = selectedCharacter === "female" ? femaleStationary : maleStationary;
     const hideToken = Boolean(currentQuestion || answeredCorrectly || openFactModal);
 
+    // Minimum vertical clearance below top HUD (paw + scrolls + streak pill)
+    const minTokenTopPercent = 28;
+    const clampedTokenTop = pos.unitY === "%" ? Math.max(minTokenTopPercent, pos.y) : pos.y;
+    const clampedTokenTopPx = pos.unitY === "px" ? Math.max(150, pos.y) : null;
+
     const activeSegmentIndex = isEditingWaypoints
         ? editorSegment
         : (nextIndex > 0 ? nextIndex : 1);
@@ -983,9 +988,9 @@ const GoatIslandGame = () => {
                                 hideToken ? "hidden" : ""
                             }`}
                             style={{
-                                top: `${pos.y}${pos.unitY}`,
+                                top: pos.unitY === "%" ? `${clampedTokenTop}%` : `${clampedTokenTopPx}px`,
                                 left: `${pos.x}${pos.unitX}`,
-                                transform: "translate(-50%, -85%)",
+                                transform: "translate(-50%, -65%)",
                             }}
                         >
                             <SpriteWalker

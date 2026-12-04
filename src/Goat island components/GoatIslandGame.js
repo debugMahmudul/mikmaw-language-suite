@@ -19,6 +19,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GiPawPrint, GiTiedScroll } from "react-icons/gi";
 import PlayFlag from "./Islandgame-images/playflag.png";
+import MaleWalkGif from "./Islandgame-images/boy_walk.gif";
+import FemaleWalkGif from "./Islandgame-images/girl_walk.gif";
 import { GOAT_ISLAND_LANGUAGE } from "./GoatIslandLanguageContent";
 import Background from "./Islandgame-images/Island.png";
 import CheckMark from "./Islandgame-images/checkmark.png";
@@ -34,12 +36,10 @@ import { QuestionHeader } from "./components/QuestionHeader";
 import { Landmarks } from "./landmarks";
 import { Questions } from "./questions";
 import SpriteWalker from "../components/spritewalker.jsx";
-import femaleSpriteSheet from "../components/images/Femalespritesheettransparent.jpeg";
-import maleSpriteSheet from "../components/images/MaleSpritesheettransparent.jpeg";
-import femaleStationary from "../components/images/femalestationary.jpeg";
-import femaleJump from "../components/images/femalejump.jpeg";
-import maleStationary from "../components/images/male.jpeg";
-import maleJump from "../components/images/malejump.jpeg";
+import femaleStationary from "./Islandgame-images/girl.png";
+import femaleJump from "../components/images/femalejump.png";
+import maleStationary from "./Islandgame-images/boy.png";
+import maleJump from "../components/images/malejump.png";
 
 const TRAIL_WAYPOINTS = {
     "1": [
@@ -58,78 +58,86 @@ const TRAIL_WAYPOINTS = {
     ],
     "2": [
         {
-            "x": "37.5%",
-            "y": "46.2%"
+            "x": "35.1%",
+            "y": "48.1%"
         },
         {
-            "x": "40.9%",
-            "y": "44.9%"
+            "x": "39.2%",
+            "y": "46.1%"
         },
         {
-            "x": "46.3%",
-            "y": "49.8%"
+            "x": "40.6%",
+            "y": "44.3%"
         },
         {
-            "x": "53.6%",
+            "x": "48.1%",
+            "y": "50.3%"
+        },
+        {
+            "x": "49.0%",
+            "y": "50.6%"
+        },
+        {
+            "x": "53.9%",
             "y": "52.5%"
         }
     ],
     "3": [
         {
-            "x": "61.8%",
-            "y": "52.9%"
+            "x": "63.2%",
+            "y": "52.5%"
         },
         {
-            "x": "69.2%",
-            "y": "50.2%"
+            "x": "67.5%",
+            "y": "51.0%"
         },
         {
             "x": "74.3%",
-            "y": "44.9%"
-        },
-        {
-            "x": "80.0%",
-            "y": "38.3%"
-        },
-        {
-            "x": "82.9%",
-            "y": "34.2%"
-        },
-        {
-            "x": "83.4%",
-            "y": "38.0%"
-        },
-        {
-            "x": "83.9%",
-            "y": "39.9%"
+            "y": "45.4%"
         },
         {
             "x": "81.3%",
-            "y": "42.7%"
+            "y": "36.0%"
+        },
+        {
+            "x": "82.8%",
+            "y": "34.5%"
+        },
+        {
+            "x": "84.3%",
+            "y": "39.5%"
+        },
+        {
+            "x": "81.5%",
+            "y": "42.8%"
         }
     ],
     "4": [
         {
-            "x": "75.8%",
-            "y": "53.7%"
+            "x": "76.4%",
+            "y": "53.3%"
         },
         {
-            "x": "71.8%",
+            "x": "74.1%",
+            "y": "55.1%"
+        },
+        {
+            "x": "72.2%",
             "y": "60.2%"
         }
     ],
     "5": [
         {
-            "x": "64.1%",
-            "y": "73.0%"
+            "x": "64.9%",
+            "y": "72.3%"
         },
         {
-            "x": "61.5%",
-            "y": "76.4%"
+            "x": "62.2%",
+            "y": "75.5%"
         },
         {
-            "x": "57.1%",
-            "y": "78.8%"
+            "x": "58.4%",
+            "y": "77.7%"
         }
     ],
     "6": [
@@ -150,8 +158,24 @@ const TRAIL_WAYPOINTS = {
             "y": "89.7%"
         },
         {
-            "x": "31.2%",
-            "y": "88.2%"
+            "x": "49.8%",
+            "y": "83.6%"
+        },
+        {
+            "x": "46.3%",
+            "y": "80.8%"
+        },
+        {
+            "x": "42.0%",
+            "y": "82.7%"
+        },
+        {
+            "x": "36.3%",
+            "y": "89.0%"
+        },
+        {
+            "x": "31.1%",
+            "y": "89.7%"
         }
     ],
     "7": [
@@ -164,25 +188,40 @@ const TRAIL_WAYPOINTS = {
             "y": "83.6%"
         },
         {
-            "x": "14.6%",
+            "x": "26.2%",
+            "y": "86.4%"
+        },
+        {
+            "x": "21.6%",
             "y": "82.2%"
+        },
+        {
+            "x": "17.5%",
+            "y": "83.4%"
+        },
+        {
+            "x": "14.9%",
+            "y": "82.5%"
         }
     ],
     "8": [
         {
-            "x": "6.3%",
-            "y": "74.9%"
+            "x": "7.2%",
+            "y": "75.5%"
         },
         {
-            "x": "6.4%",
-            "y": "70.6%"
+            "x": "6.5%",
+            "y": "70.4%"
         },
         {
-            "x": "7.7%",
-            "y": "64.0%"
+            "x": "7.8%",
+            "y": "64.7%"
         }
     ]
 };
+
+const PERCENT_WALK_SPEED = 10; // ~10% of map per second
+const PIXEL_WALK_SPEED = 240;
 
 function parseCoord(value, fallback = 0) {
     if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
@@ -195,6 +234,11 @@ function parseCoord(value, fallback = 0) {
 
 function getUnit(value) {
     return typeof value === "string" && value.trim().endsWith("%") ? "%" : "px";
+}
+
+function clampCoord(val, unit) {
+    if (unit === "%") return Math.max(0, Math.min(100, val));
+    return Math.max(0, val);
 }
 
 function shuffleQuestions(array) {
@@ -266,12 +310,13 @@ const GoatIslandGame = () => {
     const [hasArrivedAtCurrentFlag, setHasArrivedAtCurrentFlag] = useState(true);
     const [flipX, setFlipX] = useState(false);
 
-    const activeSpriteSheet = selectedCharacter === "female" ? femaleSpriteSheet : maleSpriteSheet;
+    const activeWalkGif = selectedCharacter === "female" ? FemaleWalkGif : MaleWalkGif;
+    const activeIdleImage = selectedCharacter === "female" ? femaleStationary : maleStationary;
     const hideToken = Boolean(currentQuestion || answeredCorrectly || openFactModal);
 
     const activeSegmentIndex = isEditingWaypoints
         ? editorSegment
-        : (nextIndex !== -1 ? nextIndex : 1);
+        : (nextIndex > 0 ? nextIndex : 1);
     const currentSegmentPoints = customWaypoints[activeSegmentIndex] || [];
 
     useEffect(() => {
@@ -363,34 +408,55 @@ const GoatIslandGame = () => {
         }
     };
 
-    // Normal gameplay walk effect: starts from current flag position, walks waypoints, ends at target flag
+    // Normal gameplay walk effect: follow only custom waypoints for the segment (fallback to targetLandmark only if none exist)
     useEffect(() => {
         if (isEditingWaypoints || !gameStarted || isGameOver || nextIndex === -1 || !Landmarks[nextIndex]) {
             setIsMoving(false);
             return;
         }
 
-        const originFlag = Landmarks[Math.max(0, nextIndex - 1)] || initialLandmark;
         const targetLandmark = Landmarks[nextIndex];
+        if (nextIndex === 0) {
+            const unitX = getUnit(targetLandmark.x);
+            const unitY = getUnit(targetLandmark.y);
+            setPos({
+                x: clampCoord(parseCoord(targetLandmark.x, 0), unitX),
+                y: clampCoord(parseCoord(targetLandmark.y, 0), unitY),
+                unitX,
+                unitY,
+            });
+            setIsMoving(false);
+            setHasArrivedAtCurrentFlag(true);
+            return;
+        }
+
+        const originFlag = Landmarks[nextIndex - 1] || initialLandmark;
+        const originUnitX = getUnit(originFlag.x);
+        const originUnitY = getUnit(originFlag.y);
         const originPt = {
-            x: parseCoord(originFlag.x, 0),
-            y: parseCoord(originFlag.y, 0),
-            unitX: getUnit(originFlag.x),
-            unitY: getUnit(originFlag.y),
+            x: clampCoord(parseCoord(originFlag.x, 0), originUnitX),
+            y: clampCoord(parseCoord(originFlag.y, 0), originUnitY),
+            unitX: originUnitX,
+            unitY: originUnitY,
         };
 
-        const rawPoints = [...(customWaypointsRef.current[nextIndex] || []), targetLandmark];
-        const queue = rawPoints.map((pt) => ({
-            x: parseCoord(pt.x, 0),
-            y: parseCoord(pt.y, 0),
-            unitX: getUnit(pt.x),
-            unitY: getUnit(pt.y),
-        }));
+        const segPoints = customWaypointsRef.current[nextIndex] || [];
+        const rawPoints = segPoints.length > 0 ? segPoints : [targetLandmark];
+        const queue = rawPoints.map((pt) => {
+            const unitX = getUnit(pt.x);
+            const unitY = getUnit(pt.y);
+            return {
+                x: clampCoord(parseCoord(pt.x, 0), unitX),
+                y: clampCoord(parseCoord(pt.y, 0), unitY),
+                unitX,
+                unitY,
+            };
+        });
 
         setPos(originPt);
 
         let queueIdx = 0;
-        const speed = queue[0]?.unitX === "%" ? 24 : 240;
+        const speed = queue[0]?.unitX === "%" ? PERCENT_WALK_SPEED : PIXEL_WALK_SPEED;
         let rafId;
         let lastTime = performance.now();
 
@@ -410,7 +476,7 @@ const GoatIslandGame = () => {
                 const dy = currentGoal.y - prev.y;
                 const dist = Math.hypot(dx, dy);
 
-                if (dist <= 0.8) {
+                if (dist <= 0.6) {
                     const reachedPoint = {
                         x: currentGoal.x,
                         y: currentGoal.y,
@@ -432,8 +498,8 @@ const GoatIslandGame = () => {
 
                 const moveDist = Math.min(dist, speed * dt);
                 return {
-                    x: prev.x + (dx / dist) * moveDist,
-                    y: prev.y + (dy / dist) * moveDist,
+                    x: clampCoord(prev.x + (dx / dist) * moveDist, currentGoal.unitX),
+                    y: clampCoord(prev.y + (dy / dist) * moveDist, currentGoal.unitY),
                     unitX: currentGoal.unitX,
                     unitY: currentGoal.unitY,
                 };
@@ -446,7 +512,7 @@ const GoatIslandGame = () => {
         return () => cancelAnimationFrame(rafId);
     }, [gameStarted, isGameOver, nextIndex, isEditingWaypoints, initialLandmark]);
 
-    // Manual preview walk inside Waypoint Editor: starts on the previous flag, walks waypoints, ends on target flag
+    // Manual preview walk inside Waypoint Editor
     useEffect(() => {
         if (!isEditingWaypoints || previewRunId === 0 || !Landmarks[activeSegmentIndex]) {
             return;
@@ -454,25 +520,32 @@ const GoatIslandGame = () => {
 
         const startFlag = Landmarks[Math.max(0, activeSegmentIndex - 1)] || initialLandmark;
         const targetLandmark = Landmarks[activeSegmentIndex];
+        const originUnitX = getUnit(startFlag.x);
+        const originUnitY = getUnit(startFlag.y);
         const originPt = {
-            x: parseCoord(startFlag.x, 0),
-            y: parseCoord(startFlag.y, 0),
-            unitX: getUnit(startFlag.x),
-            unitY: getUnit(startFlag.y),
+            x: clampCoord(parseCoord(startFlag.x, 0), originUnitX),
+            y: clampCoord(parseCoord(startFlag.y, 0), originUnitY),
+            unitX: originUnitX,
+            unitY: originUnitY,
         };
 
-        const rawPoints = [...(customWaypointsRef.current[activeSegmentIndex] || []), targetLandmark];
-        const queue = rawPoints.map((pt) => ({
-            x: parseCoord(pt.x, 0),
-            y: parseCoord(pt.y, 0),
-            unitX: getUnit(pt.x),
-            unitY: getUnit(pt.y),
-        }));
+        const segPoints = customWaypointsRef.current[activeSegmentIndex] || [];
+        const rawPoints = segPoints.length > 0 ? segPoints : [targetLandmark];
+        const queue = rawPoints.map((pt) => {
+            const unitX = getUnit(pt.x);
+            const unitY = getUnit(pt.y);
+            return {
+                x: clampCoord(parseCoord(pt.x, 0), unitX),
+                y: clampCoord(parseCoord(pt.y, 0), unitY),
+                unitX,
+                unitY,
+            };
+        });
 
         setPos(originPt);
 
         let queueIdx = 0;
-        const speed = queue[0]?.unitX === "%" ? 28 : 280;
+        const speed = queue[0]?.unitX === "%" ? PERCENT_WALK_SPEED : PIXEL_WALK_SPEED;
         let rafId;
         let lastTime = performance.now();
 
@@ -491,7 +564,7 @@ const GoatIslandGame = () => {
                 const dy = currentGoal.y - prev.y;
                 const dist = Math.hypot(dx, dy);
 
-                if (dist <= 0.8) {
+                if (dist <= 0.6) {
                     const reachedPoint = {
                         x: currentGoal.x,
                         y: currentGoal.y,
@@ -510,8 +583,8 @@ const GoatIslandGame = () => {
 
                 const moveDist = Math.min(dist, speed * dt);
                 return {
-                    x: prev.x + (dx / dist) * moveDist,
-                    y: prev.y + (dy / dist) * moveDist,
+                    x: clampCoord(prev.x + (dx / dist) * moveDist, currentGoal.unitX),
+                    y: clampCoord(prev.y + (dy / dist) * moveDist, currentGoal.unitY),
                     unitX: currentGoal.unitX,
                     unitY: currentGoal.unitY,
                 };
@@ -526,11 +599,13 @@ const GoatIslandGame = () => {
 
     const startGame = useCallback(() => {
         const startSpot = Landmarks[0] || { x: 0, y: 0 };
+        const unitX = getUnit(startSpot.x);
+        const unitY = getUnit(startSpot.y);
         setPos({
-            x: parseCoord(startSpot.x, 0),
-            y: parseCoord(startSpot.y, 0),
-            unitX: getUnit(startSpot.x),
-            unitY: getUnit(startSpot.y),
+            x: clampCoord(parseCoord(startSpot.x, 0), unitX),
+            y: clampCoord(parseCoord(startSpot.y, 0), unitY),
+            unitX,
+            unitY,
         });
         setIsMoving(false);
         setHasArrivedAtCurrentFlag(true);
@@ -606,6 +681,8 @@ const GoatIslandGame = () => {
 
     const resetGame = useCallback(() => {
         const startSpot = Landmarks[0] || { x: 0, y: 0 };
+        const unitX = getUnit(startSpot.x);
+        const unitY = getUnit(startSpot.y);
         setCompletedLandmarks(new Array(Landmarks.length).fill(false));
         setPendingAdvanceIndex(null);
         setShuffledArray(() => shuffleQuestions(Questions));
@@ -614,7 +691,9 @@ const GoatIslandGame = () => {
         setScore(0);
         setAttempts(0);
         setAvailableHints(0);
-        setShowRemainingAttempts(false);
+        setShowHint(null);
+        setNoHints(null);
+        setShowRemainingAttempts(null);
         setGameStarted(false);
         setHoveredCharacter(null);
         setDraggingPointIdx(null);
@@ -624,15 +703,15 @@ const GoatIslandGame = () => {
         setHasArrivedAtCurrentFlag(true);
         setFlipX(false);
         setPos({
-            x: parseCoord(startSpot.x, 0),
-            y: parseCoord(startSpot.y, 0),
-            unitX: getUnit(startSpot.x),
-            unitY: getUnit(startSpot.y),
+            x: clampCoord(parseCoord(startSpot.x, 0), unitX),
+            y: clampCoord(parseCoord(startSpot.y, 0), unitY),
+            unitX,
+            unitY,
         });
     }, []);
 
     const getHint = useCallback(() => {
-        setShowRemainingAttempts(false);
+        setShowRemainingAttempts(null);
 
         if (numHints <= 0) {
             setShowHint(false);
@@ -899,26 +978,24 @@ const GoatIslandGame = () => {
                     {/* CHARACTER TOKEN SITTING ON THE SIDE OF THE LANDMARK */}
                     {nextIndex !== -1 && (
                         <div
-                            className={`absolute pointer-events-none z-10 -translate-y-full ${
+                            data-cy="player-token"
+                            className={`absolute pointer-events-none z-10 ${
                                 hideToken ? "hidden" : ""
                             }`}
                             style={{
                                 top: `${pos.y}${pos.unitY}`,
-                                left: `calc(${pos.x}${pos.unitX} - 64px)`,
+                                left: `${pos.x}${pos.unitX}`,
+                                transform: "translate(-50%, -85%)",
                             }}
                         >
-                            <div className={isMoving && !hideToken ? "animate-bounce" : ""}>
-                                <SpriteWalker
-                                    src={activeSpriteSheet}
-                                    cols={6}
-                                    rows={4}
-                                    totalFrames={24}
-                                    fps={24}
-                                    scale={0.45}
-                                    isWalking={isMoving && !hideToken}
-                                    flipX={flipX}
-                                />
-                            </div>
+                            <SpriteWalker
+                                src={activeWalkGif}
+                                idleSrc={activeIdleImage}
+                                isGif
+                                width="72px"
+                                isWalking={isMoving && !hideToken}
+                                flipX={flipX}
+                            />
                         </div>
                     )}
 

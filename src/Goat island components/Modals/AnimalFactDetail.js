@@ -9,7 +9,9 @@
  *   It serves as an educational reward system, teaching children fun facts while
  *   reinforcing vocabulary learning in a positive, culturally safe environment.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Camille Williams A00474876
  */
 
 import { useState } from "react";

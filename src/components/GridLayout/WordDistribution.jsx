@@ -5,7 +5,9 @@
  *          The game dynamically updates based on the selected month, providing audio feedback
  *          and visual rewards. Users earn stars for correct matches and can reset the game.
  * 
- * Author(s): Preksha Joon, Aaron Gonsalves, Mark Louis Tabudlong
+ * Authors: Preksha Joon
+ *          Aaron Gonsalves
+ *          Mark Louis Tabudlong
  * Assisted by: ChatGPT (Documentation assistance + Fixing Roadblocks)
  * 
  * COTS Used:

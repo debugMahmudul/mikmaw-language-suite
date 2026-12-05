@@ -13,9 +13,12 @@
  *   - Shuffle question order each game session.
  *   - Reset all game state when the player chooses to restart.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931, Thais Serpa
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Thais Serpa
+ *          Camille Williams A00474876
  */
-
+ 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GiPawPrint, GiTiedScroll } from "react-icons/gi";
 import PlayFlag from "./Islandgame-images/playflag.png";
@@ -41,190 +44,215 @@ import femaleStationary from "./Islandgame-images/girl.png";
 import femaleJump from "../components/images/femalejump.png";
 import maleStationary from "./Islandgame-images/boy.png";
 import maleJump from "../components/images/malejump.png";
-
+ 
+// Where the character stands (feet position, % of the map) for each landmark in landmarks.js.
+// Index matches Landmarks[index]. Each point is the spot on the trail closest to that landmark's icon.
+const STAND_POINTS = [
+    { x: "21.4%", y: "41.6%" }, // 0 Bread
+    { x: "70.7%", y: "49.4%" }, // 1 ChildrenArea
+    { x: "81.0%", y: "39.3%" }, // 2 Dance
+    { x: "65.9%", y: "66.0%" }, // 3 Basket
+    { x: "38.9%", y: "79.9%" }, // 4 Drum
+    { x: "32.4%", y: "73.5%" }, // 5 Garden
+    { x: "23.0%", y: "84.4%" }, // 6 Photo
+    { x: "7.4%", y: "88.2%" }, // 7 HuntingAndFishing
+    { x: "14.4%", y: "51.5%" } // 8 Kayak
+];
+ 
+// Walking route for each segment, keyed by DESTINATION index: key "3" is the trail walked from
+// Landmarks[2] to Landmarks[3]. Points are intermediate bends only; the walker starts at
+// STAND_POINTS[key - 1] and ends at STAND_POINTS[key]. Traced along the trails in Island.png.
 const TRAIL_WAYPOINTS = {
     "1": [
         {
-            "x": "27.7%",
-            "y": "44.3%"
+            "x": "24.1%",
+            "y": "39.8%"
         },
         {
-            "x": "30.9%",
-            "y": "45.8%"
+            "x": "26.5%",
+            "y": "39.4%"
         },
         {
-            "x": "35.7%",
-            "y": "49.8%"
+            "x": "29.0%",
+            "y": "39.7%"
+        },
+        {
+            "x": "40.1%",
+            "y": "44.9%"
+        },
+        {
+            "x": "45.6%",
+            "y": "49.5%"
+        },
+        {
+            "x": "53.4%",
+            "y": "51.6%"
+        },
+        {
+            "x": "60.2%",
+            "y": "52.2%"
+        },
+        {
+            "x": "67.8%",
+            "y": "50.5%"
         }
     ],
     "2": [
         {
-            "x": "35.1%",
-            "y": "48.1%"
-        },
-        {
-            "x": "39.2%",
-            "y": "46.1%"
-        },
-        {
-            "x": "40.6%",
-            "y": "44.3%"
-        },
-        {
-            "x": "48.1%",
-            "y": "50.3%"
-        },
-        {
-            "x": "49.0%",
-            "y": "50.6%"
-        },
-        {
-            "x": "53.9%",
-            "y": "52.5%"
+            "x": "78.4%",
+            "y": "42.6%"
         }
     ],
     "3": [
         {
-            "x": "63.2%",
-            "y": "52.5%"
-        },
-        {
-            "x": "67.5%",
-            "y": "51.0%"
-        },
-        {
-            "x": "74.3%",
-            "y": "45.4%"
-        },
-        {
-            "x": "81.3%",
-            "y": "36.0%"
-        },
-        {
             "x": "82.8%",
-            "y": "34.5%"
+            "y": "37.9%"
         },
         {
-            "x": "84.3%",
-            "y": "39.5%"
+            "x": "83.8%",
+            "y": "41.9%"
         },
         {
-            "x": "81.5%",
-            "y": "42.8%"
+            "x": "83.7%",
+            "y": "42.4%"
+        },
+        {
+            "x": "80.5%",
+            "y": "44.9%"
+        },
+        {
+            "x": "77.6%",
+            "y": "50.9%"
+        },
+        {
+            "x": "72.6%",
+            "y": "55.2%"
+        },
+        {
+            "x": "71.1%",
+            "y": "59.2%"
         }
     ],
     "4": [
         {
-            "x": "76.4%",
-            "y": "53.3%"
+            "x": "61.2%",
+            "y": "70.2%"
         },
         {
-            "x": "74.1%",
-            "y": "55.1%"
+            "x": "57.0%",
+            "y": "71.4%"
         },
         {
-            "x": "72.2%",
-            "y": "60.2%"
+            "x": "53.8%",
+            "y": "74.5%"
+        },
+        {
+            "x": "48.8%",
+            "y": "75.8%"
+        },
+        {
+            "x": "45.3%",
+            "y": "73.3%"
+        },
+        {
+            "x": "44.0%",
+            "y": "73.9%"
+        },
+        {
+            "x": "41.6%",
+            "y": "75.3%"
+        },
+        {
+            "x": "40.7%",
+            "y": "77.8%"
         }
     ],
     "5": [
         {
-            "x": "64.9%",
-            "y": "72.3%"
+            "x": "31.3%",
+            "y": "80.6%"
         },
         {
-            "x": "62.2%",
-            "y": "75.5%"
-        },
-        {
-            "x": "58.4%",
-            "y": "77.7%"
+            "x": "31.7%",
+            "y": "75.1%"
         }
     ],
     "6": [
         {
-            "x": "49.0%",
-            "y": "83.3%"
-        },
-        {
-            "x": "43.1%",
-            "y": "81.5%"
-        },
-        {
-            "x": "39.5%",
-            "y": "88.3%"
-        },
-        {
-            "x": "31.3%",
-            "y": "89.7%"
-        },
-        {
-            "x": "49.8%",
-            "y": "83.6%"
-        },
-        {
-            "x": "46.3%",
-            "y": "80.8%"
-        },
-        {
-            "x": "42.0%",
-            "y": "82.7%"
-        },
-        {
-            "x": "36.3%",
-            "y": "89.0%"
+            "x": "31.7%",
+            "y": "75.1%"
         },
         {
             "x": "31.1%",
-            "y": "89.7%"
+            "y": "80.9%"
+        },
+        {
+            "x": "25.1%",
+            "y": "82.5%"
         }
     ],
     "7": [
         {
-            "x": "24.8%",
-            "y": "84.4%"
+            "x": "20.5%",
+            "y": "87.0%"
         },
         {
-            "x": "18.3%",
-            "y": "83.6%"
+            "x": "18.1%",
+            "y": "87.0%"
         },
         {
-            "x": "26.2%",
-            "y": "86.4%"
+            "x": "15.3%",
+            "y": "85.4%"
         },
         {
-            "x": "21.6%",
-            "y": "82.2%"
-        },
-        {
-            "x": "17.5%",
-            "y": "83.4%"
-        },
-        {
-            "x": "14.9%",
-            "y": "82.5%"
+            "x": "13.3%",
+            "y": "85.1%"
         }
     ],
     "8": [
         {
+            "x": "5.0%",
+            "y": "87.0%"
+        },
+        {
+            "x": "3.4%",
+            "y": "85.2%"
+        },
+        {
+            "x": "3.0%",
+            "y": "83.6%"
+        },
+        {
+            "x": "3.3%",
+            "y": "79.9%"
+        },
+        {
+            "x": "5.8%",
+            "y": "72.4%"
+        },
+        {
+            "x": "6.0%",
+            "y": "68.2%"
+        },
+        {
             "x": "7.2%",
-            "y": "75.5%"
+            "y": "61.5%"
         },
         {
-            "x": "6.5%",
-            "y": "70.4%"
+            "x": "9.4%",
+            "y": "58.5%"
         },
         {
-            "x": "7.8%",
-            "y": "64.7%"
+            "x": "12.4%",
+            "y": "56.3%"
         }
     ]
 };
-
+ 
 const PERCENT_WALK_SPEED = 10; // ~10% of map per second
 const PIXEL_WALK_SPEED = 240;
 const SAVE_STORAGE_KEY = "goat_island_save_v1";
-
+ 
 function parseCoord(value, fallback = 0) {
     if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
     if (typeof value === "string") {
@@ -233,21 +261,34 @@ function parseCoord(value, fallback = 0) {
     }
     return fallback;
 }
-
+ 
 function getUnit(value) {
     return typeof value === "string" && value.trim().endsWith("%") ? "%" : "px";
 }
-
+ 
 function clampCoord(val, unit) {
     if (unit === "%") return Math.max(0, Math.min(100, val));
     return Math.max(0, val);
 }
-
+ 
+// Token position (feet) for a landmark index, falling back to the landmark's own coords.
+function getStandPoint(index) {
+    const p = STAND_POINTS[index] || Landmarks[index] || Landmarks[0] || { x: 0, y: 0 };
+    const unitX = getUnit(p.x);
+    const unitY = getUnit(p.y);
+    return {
+        x: clampCoord(parseCoord(p.x, 0), unitX),
+        y: clampCoord(parseCoord(p.y, 0), unitY),
+        unitX,
+        unitY,
+    };
+}
+ 
 function shuffleQuestions(array) {
     const shuffled = [...array];
     let currentIndex = shuffled.length;
     let randomIndex;
-
+ 
     while (currentIndex !== 0) {
         randomIndex = Math.floor(Math.random() * currentIndex);
         currentIndex--;
@@ -255,7 +296,7 @@ function shuffleQuestions(array) {
     }
     return shuffled;
 }
-
+ 
 function readLocalSave() {
     try {
         const raw = localStorage.getItem(SAVE_STORAGE_KEY);
@@ -265,7 +306,7 @@ function readLocalSave() {
         return null;
     }
 }
-
+ 
 function writeLocalSave(data) {
     try {
         localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(data));
@@ -273,16 +314,16 @@ function writeLocalSave(data) {
         // Ignore storage quota errors
     }
 }
-
+ 
 const GoatIslandGame = () => {
     const content = GOAT_ISLAND_LANGUAGE.english;
     const savedData = useMemo(() => readLocalSave(), []);
-
+ 
     const hasSavedProgress = useMemo(
         () => Array.isArray(savedData?.completedLandmarks) && savedData.completedLandmarks.some(Boolean),
         [savedData]
     );
-
+ 
     const [shuffledArray, setShuffledArray] = useState(() => shuffleQuestions(Questions));
     const [completedLandmarks, setCompletedLandmarks] = useState(() => {
         if (
@@ -300,7 +341,7 @@ const GoatIslandGame = () => {
     const [showRemainingAttempts, setShowRemainingAttempts] = useState(null);
     const isCompleted = nextIndex === -1 && shuffledArray.length > 0;
     const isGameOver = isCompleted || currentQuestion?.isGameOverDueToFailure;
-
+ 
     const [isLoadingSaveFile, setIsLoadingSaveFile] = useState(() => hasSavedProgress);
     const [gameStarted, setGameStarted] = useState(false);
     const [selectedCharacter, setSelectedCharacter] = useState(() =>
@@ -330,12 +371,12 @@ const GoatIslandGame = () => {
     const [correctStreak, setCorrectStreak] = useState(() =>
         typeof savedData?.correctStreak === "number" ? savedData.correctStreak : 0
     );
-
+ 
     // Save animation refs
     const [isSavingProgress, setIsSavingProgress] = useState(false);
     const saveTimerRef = useRef(null);
     const loadSaveTimerRef = useRef(null);
-
+ 
     const startLoadingSaveTransition = useCallback(() => {
         setIsLoadingSaveFile(true);
         setGameStarted(false);
@@ -347,7 +388,7 @@ const GoatIslandGame = () => {
             setGameStarted(true);
         }, 1400);
     }, []);
-
+ 
     useEffect(() => {
         if (hasSavedProgress) {
             startLoadingSaveTransition();
@@ -361,7 +402,7 @@ const GoatIslandGame = () => {
             }
         };
     }, [hasSavedProgress, startLoadingSaveTransition]);
-
+ 
     const showBookSaveAnimation = useCallback(() => {
         setIsSavingProgress(true);
         if (saveTimerRef.current) {
@@ -371,7 +412,7 @@ const GoatIslandGame = () => {
             setIsSavingProgress(false);
         }, 1400);
     }, []);
-
+ 
     const saveGameSnapshot = useCallback(
         (override = {}, { animate = true } = {}) => {
             const payload = {
@@ -385,7 +426,7 @@ const GoatIslandGame = () => {
                 correctStreak: override.correctStreak ?? correctStreak,
                 unlockedWords: override.unlockedWords ?? showImage,
             };
-
+ 
             writeLocalSave(payload);
             if (animate) {
                 showBookSaveAnimation();
@@ -403,69 +444,40 @@ const GoatIslandGame = () => {
             showBookSaveAnimation,
         ]
     );
-
+ 
     // Token movement & arrival blip state
-    const initialLandmark = useMemo(() => {
-        if (nextIndex > 0 && Landmarks[nextIndex]) {
-            return Landmarks[nextIndex];
-        }
-        return Landmarks[0] || { x: 0, y: 0 };
-    }, [nextIndex]);
-
-    const [pos, setPos] = useState({
-        x: parseCoord(initialLandmark.x, 0),
-        y: parseCoord(initialLandmark.y, 0),
-        unitX: getUnit(initialLandmark.x),
-        unitY: getUnit(initialLandmark.y),
-    });
+    const [pos, setPos] = useState(() => getStandPoint(Math.max(nextIndex, 0)));
     const [isMoving, setIsMoving] = useState(false);
     const [hasArrivedAtCurrentFlag, setHasArrivedAtCurrentFlag] = useState(true);
     const [flipX, setFlipX] = useState(false);
-
+ 
     const activeWalkGif = selectedCharacter === "female" ? FemaleWalkGif : MaleWalkGif;
     const activeIdleImage = selectedCharacter === "female" ? femaleStationary : maleStationary;
     const hideToken = Boolean(currentQuestion || answeredCorrectly || openFactModal);
-
+ 
     // Minimum vertical clearance below top HUD (paw + scrolls + streak pill)
     const minTokenTopPercent = 28;
     const clampedTokenTop = pos.unitY === "%" ? Math.max(minTokenTopPercent, pos.y) : pos.y;
     const clampedTokenTopPx = pos.unitY === "px" ? Math.max(150, pos.y) : null;
-
+ 
     // Normal gameplay walk effect: follow only custom waypoints for the segment (fallback to targetLandmark only if none exist)
     useEffect(() => {
         if (!gameStarted || isGameOver || nextIndex === -1 || !Landmarks[nextIndex]) {
             setIsMoving(false);
             return;
         }
-
-        const targetLandmark = Landmarks[nextIndex];
+ 
         if (nextIndex === 0) {
-            const unitX = getUnit(targetLandmark.x);
-            const unitY = getUnit(targetLandmark.y);
-            setPos({
-                x: clampCoord(parseCoord(targetLandmark.x, 0), unitX),
-                y: clampCoord(parseCoord(targetLandmark.y, 0), unitY),
-                unitX,
-                unitY,
-            });
+            setPos(getStandPoint(0));
             setIsMoving(false);
             setHasArrivedAtCurrentFlag(true);
             return;
         }
-
-        const originFlag = Landmarks[nextIndex - 1] || initialLandmark;
-        const originUnitX = getUnit(originFlag.x);
-        const originUnitY = getUnit(originFlag.y);
-        const originPt = {
-            x: clampCoord(parseCoord(originFlag.x, 0), originUnitX),
-            y: clampCoord(parseCoord(originFlag.y, 0), originUnitY),
-            unitX: originUnitX,
-            unitY: originUnitY,
-        };
-
+ 
+        // Walk from the previous landmark's stand point, along the traced trail, to this landmark's.
+        const originPt = getStandPoint(nextIndex - 1);
         const segPoints = TRAIL_WAYPOINTS[nextIndex] || [];
-        const rawPoints = segPoints.length > 0 ? segPoints : [targetLandmark];
-        const queue = rawPoints.map((pt) => {
+        const queue = [...segPoints, STAND_POINTS[nextIndex] || Landmarks[nextIndex]].map((pt) => {
             const unitX = getUnit(pt.x);
             const unitY = getUnit(pt.y);
             return {
@@ -475,18 +487,18 @@ const GoatIslandGame = () => {
                 unitY,
             };
         });
-
+ 
         setPos(originPt);
-
+ 
         let queueIdx = 0;
         const speed = queue[0]?.unitX === "%" ? PERCENT_WALK_SPEED : PIXEL_WALK_SPEED;
         let rafId;
         let lastTime = performance.now();
-
+ 
         const step = (now) => {
             const dt = Math.min((now - lastTime) / 1000, 0.05);
             lastTime = now;
-
+ 
             setPos((prev) => {
                 const currentGoal = queue[queueIdx];
                 if (!currentGoal) {
@@ -494,11 +506,11 @@ const GoatIslandGame = () => {
                     setHasArrivedAtCurrentFlag(true);
                     return prev;
                 }
-
+ 
                 const dx = currentGoal.x - prev.x;
                 const dy = currentGoal.y - prev.y;
                 const dist = Math.hypot(dx, dy);
-
+ 
                 if (dist <= 0.6) {
                     const reachedPoint = {
                         x: currentGoal.x,
@@ -507,18 +519,18 @@ const GoatIslandGame = () => {
                         unitY: currentGoal.unitY,
                     };
                     queueIdx += 1;
-
+ 
                     if (queueIdx >= queue.length) {
                         setIsMoving(false);
                         setHasArrivedAtCurrentFlag(true);
                     }
                     return reachedPoint;
                 }
-
+ 
                 setFlipX(dx < 0);
                 setIsMoving(true);
                 setHasArrivedAtCurrentFlag(false);
-
+ 
                 const moveDist = Math.min(dist, speed * dt);
                 return {
                     x: clampCoord(prev.x + (dx / dist) * moveDist, currentGoal.unitX),
@@ -527,24 +539,16 @@ const GoatIslandGame = () => {
                     unitY: currentGoal.unitY,
                 };
             });
-
+ 
             rafId = requestAnimationFrame(step);
         };
-
+ 
         rafId = requestAnimationFrame(step);
         return () => cancelAnimationFrame(rafId);
-    }, [gameStarted, isGameOver, nextIndex, initialLandmark]);
-
+    }, [gameStarted, isGameOver, nextIndex]);
+ 
     const startGame = useCallback(() => {
-        const startSpot = (nextIndex >= 0 && Landmarks[nextIndex]) ? Landmarks[nextIndex] : (Landmarks[0] || { x: 0, y: 0 });
-        const unitX = getUnit(startSpot.x);
-        const unitY = getUnit(startSpot.y);
-        setPos({
-            x: clampCoord(parseCoord(startSpot.x, 0), unitX),
-            y: clampCoord(parseCoord(startSpot.y, 0), unitY),
-            unitX,
-            unitY,
-        });
+        setPos(getStandPoint(nextIndex >= 0 ? nextIndex : 0));
         setIsMoving(false);
         setHasArrivedAtCurrentFlag(true);
         setPendingAdvanceIndex(null);
@@ -553,12 +557,12 @@ const GoatIslandGame = () => {
         setGameStarted(true);
         setAvailableHints(prev => (prev > 0 ? prev : MAX_HINTS));
     }, [nextIndex]);
-
+ 
     function handleImageClick(index) {
         if (isMoving || !hasArrivedAtCurrentFlag || index !== nextIndex) return;
         const questionData = shuffledArray[nextIndex];
         const landmark = Landmarks[index];
-
+ 
         setCurrentQuestion({
             question: questionData,
             x: landmark.x,
@@ -567,7 +571,7 @@ const GoatIslandGame = () => {
         });
         setAnsweredCorrectly(false);
     }
-
+ 
     const checkAnswers = useCallback(
         (response, isCorrect) => {
             if (isCorrect) {
@@ -577,7 +581,7 @@ const GoatIslandGame = () => {
                 const nextUnlocked = [...showImage, response];
                 const updatedCompleted = [...completedLandmarks];
                 updatedCompleted[index] = true;
-
+ 
                 setPendingAdvanceIndex(index);
                 setAnsweredCorrectly(true);
                 setCurrentQuestion(null);
@@ -585,7 +589,7 @@ const GoatIslandGame = () => {
                 setScore(nextScore);
                 setShowImage(nextUnlocked);
                 setCompletedLandmarks(updatedCompleted);
-
+ 
                 const streakToSave = nextStreak >= 3 ? 0 : nextStreak;
                 if (nextStreak >= 3) {
                     setOpenFactModal(true);
@@ -593,7 +597,7 @@ const GoatIslandGame = () => {
                 } else {
                     setCorrectStreak(nextStreak);
                 }
-
+ 
                 saveGameSnapshot(
                     {
                         completedLandmarks: updatedCompleted,
@@ -607,7 +611,7 @@ const GoatIslandGame = () => {
                 const newAttempts = attempts + 1;
                 setAttempts(newAttempts);
                 setCorrectStreak(0);
-
+ 
                 if (newAttempts >= MAX_ATTEMPTS) {
                     setCurrentQuestion({ isGameOverDueToFailure: true });
                     setShowRemainingAttempts(null);
@@ -618,10 +622,10 @@ const GoatIslandGame = () => {
         },
         [attempts, completedLandmarks, correctStreak, currentQuestion, saveGameSnapshot, score, showImage]
     );
-
+ 
     function handleCorrectAnswerContinue() {
         setAnsweredCorrectly(false);
-
+ 
         if (pendingAdvanceIndex !== null) {
             const indexToComplete = pendingAdvanceIndex;
             setPendingAdvanceIndex(null);
@@ -633,11 +637,8 @@ const GoatIslandGame = () => {
             });
         }
     }
-
+ 
     const resetGame = useCallback(() => {
-        const startSpot = Landmarks[0] || { x: 0, y: 0 };
-        const unitX = getUnit(startSpot.x);
-        const unitY = getUnit(startSpot.y);
         try {
             localStorage.removeItem(SAVE_STORAGE_KEY);
         } catch {
@@ -662,17 +663,12 @@ const GoatIslandGame = () => {
         setIsMoving(false);
         setHasArrivedAtCurrentFlag(true);
         setFlipX(false);
-        setPos({
-            x: clampCoord(parseCoord(startSpot.x, 0), unitX),
-            y: clampCoord(parseCoord(startSpot.y, 0), unitY),
-            unitX,
-            unitY,
-        });
+        setPos(getStandPoint(0));
     }, []);
-
+ 
     const getHint = useCallback(() => {
         setShowRemainingAttempts(null);
-
+ 
         if (numHints <= 0) {
             setShowHint(false);
             setNoHints(true);
@@ -681,7 +677,7 @@ const GoatIslandGame = () => {
             setShowHint(true);
         }
     }, [numHints]);
-
+ 
     return (
         <div
             className={"h-screen w-full flex relative inset-0 justify-center items-center bg-cover bg-center bg-no-repeat overflow-hidden"}
@@ -700,7 +696,7 @@ const GoatIslandGame = () => {
                     </span>
                 </div>
             )}
-
+ 
             {/*DICTIONARY AND HINTS*/}
             <div className={"inset-0 absolute pointer-events-none z-20 p-3"}>
                 <GiPawPrint
@@ -708,7 +704,7 @@ const GoatIslandGame = () => {
                     className={"pointer-events-auto cursor-pointer size-20 text-yellow-600 hover:scale-110"}
                     onClick={() => setOpenDictionaryModal(true)}
                 />
-
+ 
                 <div className={"flex flex-row gap-3 items-center mt-1"}>
                     {Array.from({ length: Math.min(numHints, MAX_HINTS) }, (_, index) => (
                         <GiTiedScroll className={"size-10"} key={index} />
@@ -720,7 +716,7 @@ const GoatIslandGame = () => {
                     )}
                 </div>
             </div>
-
+ 
             {openFactModal && (
                 <RandomAnimalFact
                     Close={() => setOpenFactModal(false)}
@@ -728,7 +724,7 @@ const GoatIslandGame = () => {
                     content={content}
                 />
             )}
-
+ 
             {/*OPEN DICTIONARY MODAL*/}
             {openDictionaryModal && (
                 <Dictionary
@@ -737,7 +733,7 @@ const GoatIslandGame = () => {
                     content={content}
                 />
             )}
-
+ 
             {/*DISPLAY LANDMARKS OR GAME OVER PAGE*/}
             {isGameOver || attempts >= MAX_ATTEMPTS ? (
                 <div className={"animate-fadeIn z-30"}>
@@ -765,7 +761,7 @@ const GoatIslandGame = () => {
                     <div className="text-center text-3xl font-bold font-comic bg-white/85 px-6 py-2 rounded-xl shadow">
                         <p>{content.gameTitle}</p>
                     </div>
-
+ 
                     {/* CHARACTER SELECTOR CENTERED IN MIDDLE */}
                     <div className="flex flex-col items-center gap-4 bg-white/85 p-6 rounded-2xl shadow-lg">
                         <p className="text-xl font-bold font-comic">Choose Your Character</p>
@@ -788,7 +784,7 @@ const GoatIslandGame = () => {
                                 />
                                 <span className="block mt-2 font-bold font-comic">Female</span>
                             </button>
-
+ 
                             <button
                                 type="button"
                                 onClick={() => setSelectedCharacter("male")}
@@ -809,7 +805,7 @@ const GoatIslandGame = () => {
                             </button>
                         </div>
                     </div>
-
+ 
                     <img
                         src={PlayFlag}
                         alt={"Play Flag"}
@@ -824,7 +820,7 @@ const GoatIslandGame = () => {
                     <div className="w-full flex justify-center items-center mt-4 absolute top-0 left-0 z-20">
                         <QuestionHeader currentQuestion={activeQuestion} content={content} />
                     </div>
-
+ 
                     {/* LANDMARKS */}
                     {Landmarks.map((landmark, index) => {
                         const isTargetFlag = index === nextIndex;
@@ -832,7 +828,7 @@ const GoatIslandGame = () => {
                         const isVisible = currentQuestion
                             ? false
                             : (isTargetFlag || completedLandmarks[index]);
-
+ 
                         return (
                             <div key={index}>
                                 <div
@@ -863,8 +859,8 @@ const GoatIslandGame = () => {
                             </div>
                         );
                     })}
-
-                    {/* CHARACTER TOKEN SITTING ON THE SIDE OF THE LANDMARK */}
+ 
+                    {/* CHARACTER TOKEN: pos = feet position on the trail next to the landmark */}
                     {nextIndex !== -1 && (
                         <div
                             data-cy="player-token"
@@ -874,7 +870,7 @@ const GoatIslandGame = () => {
                             style={{
                                 top: pos.unitY === "%" ? `${clampedTokenTop}%` : `${clampedTokenTopPx}px`,
                                 left: `${pos.x}${pos.unitX}`,
-                                transform: "translate(-50%, -65%)",
+                                transform: "translate(-50%, -100%)", // pos is the character's feet
                             }}
                         >
                             <SpriteWalker
@@ -887,7 +883,7 @@ const GoatIslandGame = () => {
                             />
                         </div>
                     )}
-
+ 
                     {/*CONTAINER FOR RESPONSES*/}
                     {activeQuestion && (
                         <ActiveQuestionComponent
@@ -935,5 +931,5 @@ const GoatIslandGame = () => {
         </div>
     );
 };
-
+ 
 export default GoatIslandGame;

@@ -9,8 +9,9 @@
  *     • continue to the next question.
  *   When the screen opens it plays "kelu'k tela'tekn" (well done) once.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (right-answer sound)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Mahmudul Hasan Hamim A00466507 (right-answer sound)
  */
 
 import { useState } from "react";

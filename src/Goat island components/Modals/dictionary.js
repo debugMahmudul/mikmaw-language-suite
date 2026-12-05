@@ -19,7 +19,9 @@
  *   always stay on the paper at any screen size or browser zoom level. Each word label keeps
  *   its space in the grid even while hidden, so showing a label never covers another row.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Camille Williams A00474876
  * Revised: Nov 2026 – reworked layout so all rows and labels stay on the scroll at any zoom.
  */
 

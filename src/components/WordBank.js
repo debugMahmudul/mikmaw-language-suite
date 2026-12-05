@@ -5,7 +5,9 @@
  *          audio files, and images for use in a language learning game. This module also
  *          exports processed data structures for easy integration with other components.
  * 
- * Author(s): Aaron Gonsalves, Preksha Joon, Camille Williams
+ * Authors: Aaron Gonsalves
+ *          Preksha Joon
+ *          Camille Williams (A00474876)
  * Assisted by: ChatGPT (Documentation assistance + Data Transformation)
  * 
  * COTS Used:

@@ -8,8 +8,9 @@
  *      • "Try Again" – closes the modal and returns to the question.
  *   When the screen opens it plays "ktnu'kwalsi ap" (try again) once.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (wrong-answer sound)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931,
+ *          Mahmudul Hasan Hamim A00466507 (wrong-answer sound)
  */
 
 import { useWordAudio } from "../../hooks/useWordAudio";

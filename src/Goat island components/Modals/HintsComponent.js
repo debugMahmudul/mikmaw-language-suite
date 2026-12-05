@@ -8,8 +8,10 @@
  *   (a tap works on tablets, where hover does not).
  *   It visually reinforces learning while helping young players progress through the game.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (hint audio, tap instead of hover)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Mahmudul Hasan Hamim A00466507 (hint audio, tap instead of hover)
+ *          Camille Williams A00474876
  */
 
 import { useState } from "react";

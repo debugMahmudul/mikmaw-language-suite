@@ -3,7 +3,8 @@
  * 
  * Purpose: Display of stars earned by the user throughout the game, part of WordDistribution
  * 
- * Author(s): Michael Allain, Mark Louis Tabudlong
+ * Authors: Michael Allain
+ *          Mark Louis Tabudlong
  * 
  * 
  * COTS Used:

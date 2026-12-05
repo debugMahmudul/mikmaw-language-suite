@@ -7,7 +7,9 @@
  *   ran out of attempts (failure). This modal provides visual feedback,
  *   performance results, and a path to restart the game.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931, Thais Serpa
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Thais Serpa
  */
 
 import { useState } from "react";

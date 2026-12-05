@@ -5,7 +5,8 @@
  *          of Mi'kmaq words and their English meanings. The button is styled and positioned
  *          on the page, and clicking it opens the dictionary in a modal.
  * 
- * Author: Tooba Javed (A00468904) & Camille Williams 
+ * Authors: Tooba Javed (A00468904)
+ *          Camille Williams (A00474876)
  */
 
 import { useState } from 'react';

@@ -11,7 +11,9 @@
  *   • AnimalFactDetail.js — Displays a single animal fact.
  *   • GoatIslandGame.js — Controls when this modal appears (on 3 correct answers).
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931, Thais Serpa
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Thais Serpa
  */
 
 import { useState } from "react";

@@ -10,7 +10,10 @@
  *       - Three response options (one correct, two incorrect)
  *       - A hint in Mi'kmaq and English
  *       - Animal facts (3 per animal) shown as rewards for correct progress
- * Author: Kimone Barrett (A00454699), Mark Louis Tabudlong A00468931
+ * 
+ * Authors: Kimone Barrett (A00454699)
+ *          Mark Louis Tabudlong A00468931
+ *          Camille Williams A00474876
  * Eagle (kitpu) added by: Mahmudul Hasan Hamim (A00466507)
  */
 

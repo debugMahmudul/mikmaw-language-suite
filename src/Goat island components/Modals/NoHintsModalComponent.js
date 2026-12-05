@@ -6,7 +6,8 @@
  *   their available hints. It appears when the player attempts to request more hints
  *   than the game allows (MAX_HINTS limit).
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
  */
 import BirchPaper from '../Islandgame-images/BirchPaper.png';
 import ChatBubble from '../Islandgame-images/ChatBubble.png';

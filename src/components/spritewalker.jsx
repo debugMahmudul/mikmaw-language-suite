@@ -1,4 +1,19 @@
 import React, { useEffect, useRef } from "react";
+/**
+ * SpriteWalker
+ *
+ * Two modes:
+ *
+ * 1. GIF / image mode (isGif = true) - used by GoatIslandGame.
+ *    Shows `src` (the walking GIF) while isWalking is true, otherwise `idleSrc`
+ *    (the standing PNG). Sized by `width`; height follows the image's aspect ratio,
+ *    and nothing is clipped. flipX mirrors the character when walking left.
+ *
+ * 2. Sprite-sheet mode (isGif = false) - the original canvas player.
+ *    `src` is a sheet of cols x rows frames.
+ * 
+ * Author: Daksh Sharma (A00470974)
+ */
 
 export default function SpriteWalker({
   src,

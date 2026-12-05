@@ -30,14 +30,14 @@ export const AnimalFactDetail = ({animal, Close, onBack, content}) => {
         return facts[randomFactIndex];
     })
 
-    const animalName = animal.name;
+    const factSubject = animal.Word || animal.name;
 
     return (
         <div data-cy={"animal-fact-detail"} className={'inset-0 w-screen h-screen absolute flex justify-center items-center bg-no-repeat bg-cover bg-center overflow-hidden'} style={{backgroundImage:`url(${IslandBackground})`}}>
             <div className={'inset-0 absolute bg-contain bg-center bg-no-repeat z-10 scale-[1]'}
                  style={{backgroundImage: `url(${Background})`, rotate:'90deg'}}></div>
             <div className={'absolute border border-solid bg-yellow-100/100 border-amber-400 px-2 py-4 z-20 rounded-lg shadow-inner  shadow-amber-400'}>
-                <h3 className="text-2xl font-bold mb-4">{animalName} {content.animalFact}</h3>
+                <h3 className="text-2xl font-bold mb-4">{factSubject} {content.animalFact}</h3>
                 <p className="mb-6 italic">"{fact}"</p>
                 <div className="flex justify-end space-x-3">
                     <button

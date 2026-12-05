@@ -14,6 +14,7 @@
  * Authors: Kimone Barrett A00454699
  *          Mark Louis Tabudlong A00468931
  *          Thais Serpa
+ *          Camille Williams A00474876
  */
 
 import { useState } from "react";
@@ -64,7 +65,7 @@ export const RandomAnimalFact = ({unlockedAnimals, Close, content, language}) =>
                                                     alt={animal.name}
                                                     className={'size-32 object-contain mb-2'}/>
                                             )}
-                                            <p className={'font-semibold text-center'}>{animal.Word}</p>
+                                            <p className={'text-2xl font-extrabold text-amber-950 text-center'}>{animal.Word || animal.name}</p>
                                         </div>
                                     )
                                 })}

@@ -5,6 +5,7 @@
  * 
  * Author(s): Mark Louis Tabudlong A00468931,
  *            Mahmudul Hasan Hamim A00466507 (hint text: tap instead of hover)
+ * Revised: Sahir Amaan A00489657, Dec 2026 – fixed a typo in the game over text.
  */
 
 export const GOAT_ISLAND_LANGUAGE = {
@@ -55,7 +56,7 @@ export const GOAT_ISLAND_LANGUAGE = {
     congratulations: "Congratulations",
     gameOver: "Game Over",
     answeredAllQuestions: "You answered all the questions",
-    ranOutAttempts: "You ran out of attempts. Check out dictionary",
+    ranOutAttempts: "You ran out of attempts. Check out the dictionary",
     score: "Score",
     playAgain: "Play Again",
     

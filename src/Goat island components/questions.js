@@ -12,6 +12,7 @@
  *       - Animal facts (3 per animal) shown as rewards for correct progress
  * Author: Kimone Barrett (A00454699), Mark Louis Tabudlong A00468931
  * Eagle (kitpu) added by: Mahmudul Hasan Hamim
+ * Revised: Sahir Amaan A00489657, Dec 2026 – fixed typos in the animal facts.
  */
 
 import Bear from "./Islandgame-images/bear.png";
@@ -32,7 +33,7 @@ export const Questions = [
         Responses: [
             {Image: Deer, isCorrect:true, name:'Deer', Word: 'lentuk',
                 Facts: [
-                    "Deer on the island love to walk quietly through the woods so not one hears them.",
+                    "Deer on the island love to walk quietly through the woods so no one hears them.",
                     "Baby deer (called fawns) have white spots to help them hide.",
                     "Deer can jump super high. Like a superhero!"
                 ]},
@@ -83,8 +84,8 @@ export const Questions = [
         Responses: [
             {Image: Bear, isCorrect: true, name: 'Bear', Word: 'muin',
                 Facts: [
-                    "Bears can smell food from over 30km away",
-                    "Baby bears stay with their mon for about two years.",
+                    "Bears can smell food from over 30 km away",
+                    "Baby bears stay with their mom for about two years.",
                     "Bears love to play; they wrestle and roll just like you kids."
                 ]},
             {Image: Deer, isCorrect: false, name: 'Deer'},
@@ -103,8 +104,8 @@ export const Questions = [
             {Image: Beaver, isCorrect: true, name: 'Beaver', Word: 'kopit',
                 Facts: [
                     "Beavers are the builders of the forest. They make dams from sticks",
-                    "Their flat tails helps them swim like a paddle",
-                    "They can stay underwater fro a very long time. Almost 15 minutes!"
+                    "Their flat tails help them swim like a paddle",
+                    "They can stay underwater for a very long time. Almost 15 minutes!"
                 ]}
         ],
         Hint: "gmu'j",
@@ -119,7 +120,7 @@ export const Questions = [
             {Image: Moose, isCorrect: true, name:'Moose', Word: "tia'm",
                 Facts: [
                     "Moose can swim for hours without stopping!",
-                    "A moose's antlers can grow as long as 6 feet wide.",
+                    "A moose's antlers can grow up to 6 feet wide.",
                     "Moose can run up to 56 km/h; faster than most people think."
                 ]},
             {Image: Eagle, isCorrect: false, name: 'Eagle'}

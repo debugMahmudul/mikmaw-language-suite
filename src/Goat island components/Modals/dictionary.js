@@ -20,7 +20,7 @@
  *   its space in the grid even while hidden, so showing a label never covers another row.
  *
  * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
- * Revised: Nov 2026 – reworked layout so all rows and labels stay on the scroll at any zoom.
+ * Revised: Sahir Amaan A00489657, Nov 2026 – reworked layout so all rows and labels stay on the scroll at any zoom.
  */
 
 import { motion } from "framer-motion";
@@ -60,7 +60,7 @@ const EXIT_ICON_STYLE = {
  * Mi'kmaq word and English translation underneath it.
  *
  * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
- * Revised: Nov 2026 – moved out of Dictionary; the label now keeps its space while hidden.
+ * Revised: Sahir Amaan A00489657, Nov 2026 – moved out of Dictionary; the label now keeps its space while hidden.
  */
 const WordCard = ({ entry, isLabelShown, onToggleLabel }) => (
     <div className={'flex flex-col items-center'}>
@@ -82,8 +82,8 @@ const WordCard = ({ entry, isLabelShown, onToggleLabel }) => (
  * `response === null` shows every word; otherwise only the words found in `response`.
  *
  * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
- * Revised: Nov 2026 – scroll and content share one scaling box; removed duplicated grid code.
- * Revised: Dec 2026 – replaced the X with an exit-door icon (client request).
+ * Revised: Sahir Amaan A00489657, Nov 2026 – scroll and content share one scaling box; removed duplicated grid code.
+ * Revised: Sahir Amaan A00489657, Dec 2026 – replaced the X with an exit-door icon (client request).
  */
 const Dictionary = ({CloseModal, response, content, language = "english"}) => {
     // Mi'kmaq word whose label is open, or null when every label is hidden.

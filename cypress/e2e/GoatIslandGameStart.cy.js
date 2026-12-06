@@ -1,4 +1,4 @@
-describe('Testing game starts, user ansers questions correctly, game pauses after 3 questions', () => {
+describe('Testing game starts, user answers questions correctly, game pauses after 3 questions', () => {
     beforeEach('Loads website, then navigates to Goat Island Game', () => {
         cy.viewport(1280, 720)
         cy.visit('http://localhost:3421/mikmaw-language-suite')

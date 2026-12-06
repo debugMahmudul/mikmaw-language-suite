@@ -6,4 +6,4 @@ Production build folder
 
 Environment variables
 .env
-.env.local
+.env.local.DS_Store

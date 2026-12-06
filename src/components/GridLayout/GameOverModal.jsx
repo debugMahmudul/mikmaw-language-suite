@@ -3,7 +3,8 @@
  * 
  * Purpose: Display of total stars at end of game and Asks to start a new game
  * 
- * Author(s): Michael Allain, Preksha Joon
+ * Authors: Michael Allain
+ *          Preksha Joon
  * 
  * 
  * COTS Used:

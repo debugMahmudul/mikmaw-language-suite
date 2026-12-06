@@ -1,8 +1,10 @@
-/* Purpose: This is the DropDown Menu Which Contains 7 Month
+/** Purpose: This is the DropDown Menu Which Contains 7 Month
     From Sep to Mar
     It Reads User's Input, and Return Value to Layout.js (grid)
     Notice, Even Selected same option, a new game will Start
-    Author: Ziyang Xia */
+
+    Author: Ziyang Xia 
+*/
 
 /* This is the event function which dropdown menu uses
   It reads if user selected any options in dropdown menu

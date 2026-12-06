@@ -3,8 +3,9 @@
  * 
  * Purpose: Provides English translations for all text in the Goat Island game
  * 
- * Author(s): Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (hint text: tap instead of hover)
+ * Authors: Mark Louis Tabudlong A00468931,
+ *          Mahmudul Hasan Hamim A00466507 (hint text: tap instead of hover)
+ *          Camille Williams A00474876
  * Revised: Sahir Amaan A00489657, Dec 2026 – fixed a typo in the game over text.
  */
 

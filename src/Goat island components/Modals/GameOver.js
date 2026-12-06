@@ -7,7 +7,9 @@
  *   ran out of attempts (failure). This modal provides visual feedback,
  *   performance results, and a path to restart the game.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931, Thais Serpa
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Thais Serpa
  */
 
 import { useState } from "react";
@@ -80,9 +82,9 @@ const GameOver = ({isCompleted, resetGame, score, length, content, language}) =>
                     </div>
                 </div>
             </div>
-            <div className={'inset-0 absolute flex justify-between items-center pointer-events-none'}>
-                <img src={Boy} alt={'Boy'} className={'size-72 animate-bounce'}/>
-                <img src={Girl} alt={'Girl'} className={'size-72 animate-bounce'}/>
+            <div className={'inset-0 absolute flex justify-between items-center translate-y-12 pointer-events-none'}>
+                <img src={Boy} alt={'Boy'} className={'size-72 animate-bounce object-contain'}/>
+                <img src={Girl} alt={'Girl'} className={'size-72 animate-bounce object-contain'}/>
             </div>
         </div>
     )

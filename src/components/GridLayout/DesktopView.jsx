@@ -4,7 +4,8 @@
  * Purpose: Focuses on desktop version features of user interface of grid, word, stars, final score display 
  * and other elements arrangements.
  * 
- * Author(s): Michael Allain, Preksha Joon
+ * Authors: Michael Allain
+ *          Preksha Joon
  * 
  * COTS Used:
  * - React: JavaScript library for building user interfaces. (https://reactjs.org/)

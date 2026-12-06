@@ -9,8 +9,9 @@
  *     • continue to the next question.
  *   When the screen opens it plays "kelu'k tela'tekn" (well done) once.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (right-answer sound)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Mahmudul Hasan Hamim A00466507 (right-answer sound)
  */
 
 import { useState } from "react";
@@ -41,7 +42,9 @@ const AnsweredCorrectly = ({response, nextQuestion, content, language}) =>{
         <div className={'h-screen w-screen justify-center items-center inset-0 absolute flex'}>
             <div className={'inset-0 absolute z-0 w-full h-screen bg-center bg-no-repeat bg-cover'}
                  style={{backgroundImage: `url(${IslandBackground})`}}></div>
-            <img src={Boy} alt={'Boy'} className={'size-96 left-10 absolute animate-bounce'}/>
+            <div className={'left-10 absolute translate-y-14 pointer-events-none'}>
+                <img src={Boy} alt={'Boy'} className={'size-96 animate-bounce object-contain'}/>
+            </div>
             <div className={'absolute w-full h-full flex flex-col gap-3 text-center items-center justify-center content-center rounded-md z-10 p-8 bg-center bg-cover bg-no-repeat'}>
                 <img src={Scroll} alt={'Scroll Background'}
                      className={'absolute object-center h-3/5'}

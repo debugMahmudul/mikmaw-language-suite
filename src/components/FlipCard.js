@@ -5,7 +5,8 @@
  *          meaning on the front. When clicked, the card flips to reveal an associated image
  *          and plays a corresponding audio pronunciation.
  * 
- * Author: Tooba Javed (A00468904), Jan Zubalski
+ * Authors: Tooba Javed (A00468904)
+ *          Jan Zubalski
  */
 
 import {  WORD_INFO } from "./WordBank.js";

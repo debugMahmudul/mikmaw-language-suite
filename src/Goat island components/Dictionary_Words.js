@@ -9,7 +9,9 @@
  * Usage:
  *   Imported directly into Dictionary.js to populate the dictionary list.
  *
- * Author: Kimone Barrett A00454699, Mark Louis Tabudlong A00468931
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Camille Williams A00474876
  */
 
 import { Questions } from "./questions";

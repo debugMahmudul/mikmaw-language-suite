@@ -8,8 +8,9 @@
  *      • "Try Again" – closes the modal and returns to the question.
  *   When the screen opens it plays "ktnu'kwalsi ap" (try again) once.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (wrong-answer sound)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931,
+ *          Mahmudul Hasan Hamim A00466507 (wrong-answer sound)
  */
 
 import { useWordAudio } from "../../hooks/useWordAudio";
@@ -27,7 +28,9 @@ const IncorrectAnswer = ({getHintFunction, attempts, close, content}) => {
         <div className={'absolute inset-0 flex w-full h-screen justify-center items-center'}>
             <div className={'inset-0 absolute w-full h-screen  z-0 bg-no-repeat bg-cover bg-center'}
                  style={{backgroundImage: `url(${IslandBackground})`}}></div>
-            <img src={Girl} alt={'Girl'} className={'absolute left-10 size-96 animate-bounce'}/>
+            <div className={'absolute left-10 translate-y-14 pointer-events-none'}>
+                <img src={Girl} alt={'Girl'} className={'size-96 animate-bounce object-contain'}/>
+            </div>
             <div className={'relative w-full h-full gap-3 flex flex-col content-center items-center justify-center rounded-lg  z-10 bg-center bg-cover bg-no-repeat'}>
                 <img src={Scroll} alt={'Scroll'} className={'absolute object-center h-3/5'}
                      style={{transform:'rotate(90deg)', transformOrigin:'center center'}}/>

@@ -5,7 +5,10 @@
  *          English translations. Each word is represented on a flip card that, when clicked,
  *          flips to reveal an associated image and plays a pronunciation audio.
  * 
- * Author: Tooba Javed (A00468904), Jan Zubalski, Mark Louis Tabudlong
+ * Authors: Tooba Javed (A00468904)
+ *          Jan Zubalski
+ *          Mark Louis Tabudlong
+ *          Camille Williams (A00474876)
  */
 
 import FlipCard from './FlipCard';

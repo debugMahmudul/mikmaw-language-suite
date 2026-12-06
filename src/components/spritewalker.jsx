@@ -1,7 +1,25 @@
 import React, { useEffect, useRef } from "react";
+/**
+ * SpriteWalker
+ *
+ * Two modes:
+ *
+ * 1. GIF / image mode (isGif = true) - used by GoatIslandGame.
+ *    Shows `src` (the walking GIF) while isWalking is true, otherwise `idleSrc`
+ *    (the standing PNG). Sized by `width`; height follows the image's aspect ratio,
+ *    and nothing is clipped. flipX mirrors the character when walking left.
+ *
+ * 2. Sprite-sheet mode (isGif = false) - the original canvas player.
+ *    `src` is a sheet of cols x rows frames.
+ * 
+ * Author: Daksh Sharma (A00470974)
+ */
 
 export default function SpriteWalker({
   src,
+  idleSrc,
+  isGif = false,
+  width = "72px",
   cols = 6,
   rows = 5,
   totalFrames = 30,
@@ -14,7 +32,10 @@ export default function SpriteWalker({
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    if (isGif) return undefined;
+
     const canvas = canvasRef.current;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
     const img = new Image();
     img.src = src;
@@ -83,7 +104,25 @@ export default function SpriteWalker({
     };
 
     return () => cancelAnimationFrame(animationFrameId);
-  }, [src, cols, rows, totalFrames, fps, scale, isWalking, flipX, idleFrame]);
+  }, [isGif, src, cols, rows, totalFrames, fps, scale, isWalking, flipX, idleFrame]);
+
+  if (isGif) {
+    return (
+      <img
+        src={isWalking || !idleSrc ? src : idleSrc}
+        alt=""
+        draggable={false}
+        style={{
+          display: "block",
+          width,
+          height: "auto",
+          overflow: "visible",
+          transform: flipX ? "scaleX(-1)" : "none",
+          transformOrigin: "center bottom",
+        }}
+      />
+    );
+  }
 
   return <canvas ref={canvasRef} />;
 }

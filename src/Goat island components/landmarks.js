@@ -4,8 +4,8 @@
  * Purpose:
  *   This module defines the list of landmark locations used in the Goat Island
  *   Mi'kmaq Language Learning Game. Each landmark represents an activity or cultural
- *   location on Goat Island (e.g., Drum Making, Basket Weaving, Kayaking), and acts
- *   as a clickable point where a new vocabulary question is triggered.
+ *   location on Goat Island (e.g., Drum Making, Basket Weaving, Kayaking) directly from
+ *   the Tour Map, and acts as a clickable point where a new vocabulary question is triggered.
  *
  *
  * Notes:
@@ -21,7 +21,8 @@
  *   are visually replaced with a checkmark to track progress. This structure
  *   ensures an intuitive, map-based learning experience suitable for early learners.
  *
- * Author: Kimone Barrett A00454699
+ * Authors: Kimone Barrett A00454699
+ *          Camille Williams A00474876
  */
 
 import Basket from './Islandgame-images/basketmaking.png';
@@ -37,65 +38,65 @@ import Photos from './Islandgame-images/photos.png';
 export const Landmarks = [
     {
         questIndex: 0,
-        name: "Dance",
-        Img: Dance,
-        x: "20%",
-        y: "35%"
+        name: "Bread",
+        Img: Bread,
+        x: "18%",
+        y: "36%"
     },
     {
         questIndex: 1,
-        name: "Basket",
-        Img: Basket,
-        x: "35%",
-        y: "50%"
+        name: "ChildrenArea",
+        Img: ChildrenArea,
+        x: "67%",
+        y: "42%"
     },
     {
         questIndex: 2,
-        name: "Photo",
-        Img: Photos,
-        x: "55%",
-        y: "45%"
+        name: "Dance",
+        Img: Dance,
+        x: "78%",
+        y: "38%"
     },
     {
         questIndex: 3,
-        name: "Bread",
-        Img: Bread,
-        x: "75%",
-        y: "40%"
+        name: "Basket",
+        Img: Basket,
+        x: "63%",
+        y: "62%"
     },
     {
         questIndex: 4,
         name: "Drum",
         Img: Drum,
-        x: "65%",
-        y: "59%"
+        x: "36%",
+        y: "78%"
     },
     {
         questIndex: 5,
-        name: 'HuntingAndFishing',
-        Img: HuntingAndFishing,
-        x: "50%",
-        y:"70%"
+        name: "Garden",
+        Img: Garden,
+        x: "29%",
+        y: "68%"
     },
     {
         questIndex: 6,
-        name: 'Kayak',
-        Img: Kayak,
-        x: "30%",
-        y:"75%"
+        name: "Photo",
+        Img: Photos,
+        x: "19%",
+        y: "78%"
     },
     {
         questIndex: 7,
-        name: 'ChildrenArea',
-        Img: ChildrenArea,
-        x: "8%",
-        y:"75%"
+        name: "HuntingAndFishing",
+        Img: HuntingAndFishing,
+        x: "4%",
+        y: "80%"
     },
-    {
-        questIndex: 8,
-        name: 'Garden',
-        Img: Garden,
-        x: "5%",
-        y:"50%"
+        {
+        questIndex:8,
+        name: "Kayak",
+        Img: Kayak,
+        x: "10%",
+        y: "45%"
     }
 ]

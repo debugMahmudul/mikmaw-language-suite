@@ -8,8 +8,10 @@
  *   (a tap works on tablets, where hover does not).
  *   It visually reinforces learning while helping young players progress through the game.
  *
- * Author(s): Kimone Barrett A00454699, Mark Louis Tabudlong A00468931,
- *            Mahmudul Hasan Hamim A00466507 (hint audio, tap instead of hover)
+ * Authors: Kimone Barrett A00454699
+ *          Mark Louis Tabudlong A00468931
+ *          Mahmudul Hasan Hamim A00466507 (hint audio, tap instead of hover)
+ *          Camille Williams A00474876
  */
 
 import { useState } from "react";
@@ -24,6 +26,7 @@ const HintsComponent = ({close, question, numHints, content, language = "english
     const [showTranslation, setShowTranslation] = useState(false);
 
     // Plays the hint word once when the hint screen opens; playHint() replays it.
+    // For now no hint word has a recording (see wordAudio.js), so nothing plays.
     const playHint = useWordAudio(getHintAudio(question.Hint));
 
     // One tap: hear the hint word again and show the English.

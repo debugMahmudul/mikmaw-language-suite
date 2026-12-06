@@ -1,9 +1,13 @@
-Dependencies
+# Dependencies
 /node_modules
 
-Production build folder
+# Production build folder
 /build
 
-Environment variables
+# Environment variables
 .env
 .env.local
+
+# macOS
+.DS_Store
+**/.DS_Store

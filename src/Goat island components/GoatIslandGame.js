@@ -12,14 +12,18 @@
  *   - Handle streak-based reward modals (Animal Fact Library).
  *   - Shuffle question order each game session.
  *   - Reset all game state when the player chooses to restart.
+ *   - Reward animations: a ripple when a landmark turns into a checkmark, and a bump
+ *     on the streak counter each time it goes up.
  *
  * Authors: Kimone Barrett A00454699
  *          Mark Louis Tabudlong A00468931
  *          Thais Serpa
  *          Camille Williams A00474876
+ *          Jory Habab A00479529 (landmark and streak animations)
  */
  
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { GiPawPrint, GiTiedScroll } from "react-icons/gi";
 import PlayFlag from "./Islandgame-images/playflag.png";
 import MaleWalkGif from "./Islandgame-images/boy_walk.gif";
@@ -37,6 +41,7 @@ import { RandomAnimalFact } from "./Modals/RandomAnimalFact";
 import Dictionary from "./Modals/dictionary";
 import { ActiveQuestionComponent } from "./components/ActiveQuestionComponent";
 import { QuestionHeader } from "./components/QuestionHeader";
+import { LandmarkRipple } from "./components/Celebration";
 import { Landmarks } from "./landmarks";
 import { Questions } from "./questions";
 import SpriteWalker from "../components/spritewalker.jsx";
@@ -372,6 +377,17 @@ const GoatIslandGame = () => {
         typeof savedData?.correctStreak === "number" ? savedData.correctStreak : 0
     );
  
+    // Landmark that was just completed (shows a short ripple on the map), and motion preference
+    const [justCompletedIndex, setJustCompletedIndex] = useState(null);
+    const rippleTimerRef = useRef(null);
+    const reduceMotion = useReducedMotion();
+
+    useEffect(() => () => {
+        if (rippleTimerRef.current) {
+            clearTimeout(rippleTimerRef.current);
+        }
+    }, []);
+
     // Save animation refs
     const [isSavingProgress, setIsSavingProgress] = useState(false);
     const saveTimerRef = useRef(null);
@@ -629,6 +645,13 @@ const GoatIslandGame = () => {
         if (pendingAdvanceIndex !== null) {
             const indexToComplete = pendingAdvanceIndex;
             setPendingAdvanceIndex(null);
+
+            // Play the ripple on the landmark that just turned into a checkmark
+            setJustCompletedIndex(indexToComplete);
+            if (rippleTimerRef.current) {
+                clearTimeout(rippleTimerRef.current);
+            }
+            rippleTimerRef.current = setTimeout(() => setJustCompletedIndex(null), 1400);
             setHasArrivedAtCurrentFlag(false);
             setCompletedLandmarks(prevState => {
                 const completed = [...prevState];
@@ -660,6 +683,7 @@ const GoatIslandGame = () => {
         setHoveredCharacter(null);
         setShowImage([]);
         setCorrectStreak(0);
+        setJustCompletedIndex(null);
         setIsMoving(false);
         setHasArrivedAtCurrentFlag(true);
         setFlipX(false);
@@ -710,9 +734,17 @@ const GoatIslandGame = () => {
                         <GiTiedScroll className={"size-10"} key={index} />
                     ))}
                     {gameStarted && (
-                        <span className="px-3 py-1 rounded-full bg-white/85 font-bold font-comic text-sm shadow">
+                        // Re-keyed on every change, so the pill gives a little bump when the streak goes up
+                        <motion.span
+                            key={`streak-${correctStreak}`}
+                            data-cy="streak-pill"
+                            className="px-3 py-1 rounded-full bg-white/85 font-bold font-comic text-sm shadow"
+                            initial={correctStreak > 0 && !reduceMotion ? { scale: 1.35, backgroundColor: "#FDE68A" } : false}
+                            animate={{ scale: 1, backgroundColor: "rgba(255, 255, 255, 0.85)" }}
+                            transition={{ type: "spring", stiffness: 320, damping: 14 }}
+                        >
                             Streak: {correctStreak}/3
-                        </span>
+                        </motion.span>
                     )}
                 </div>
             </div>
@@ -856,6 +888,9 @@ const GoatIslandGame = () => {
                                     }}
                                     data-cy={`landmark-${index}`}
                                 />
+                                {justCompletedIndex === index && isVisible && (
+                                    <LandmarkRipple top={landmark.y} left={landmark.x} />
+                                )}
                             </div>
                         );
                     })}

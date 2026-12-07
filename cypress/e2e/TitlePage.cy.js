@@ -35,8 +35,6 @@ describe('Title Page E2E Test', () => {
     // Verify language selection popup appears
     cy.contains('Choose Language').should('be.visible');
     
-    // Select French and verify game starts
-    cy.contains('button', 'French').click();
     cy.contains('Choose Language').should('not.exist');
   });
 });

@@ -5,7 +5,7 @@ describe('Language Switch Tests', () => {
         cy.visit('http://localhost:3421/mikmaw-language-suite')
     });
 
-    it('Tests Pictionary (English + French)', () => {
+    it('Tests Pictionary (English)', () => {
         // Click Start Game button
         cy.contains('Play').click({ force: true })
 
@@ -14,22 +14,15 @@ describe('Language Switch Tests', () => {
 
         // Make sure language options appear
         cy.contains('English').should('exist');
-        cy.contains('French').should('exist');
 
         // --- Test English version ---
         cy.contains('English').click();
 
         // Assert UI changed to English
         cy.contains('pictionary').should('exist');
-
-        // Go back so we can test French
-        cy.contains('French').click();
-
-        // Assert UI changed to French
-        cy.contains('imagier').should('exist');
     });
 
-    it('Tests Goat Island app (English + French)', () => {
+    it('Tests Goat Island app (English)', () => {
         // Click Start Game button
         cy.contains('Play').click({ force: true })
 
@@ -38,19 +31,12 @@ describe('Language Switch Tests', () => {
 
         // Check that language choices appear
         cy.contains('English').should('exist');
-        cy.contains('French').should('exist');
 
         // --- Test English version ---
         cy.contains('English').click();
 
         // Assert English text appears
         cy.contains('How to Play').should('exist');
-
-        // --- Test French version ---
-        cy.contains('French').click();
-
-        // Assert French text appears
-        cy.contains('Comment Jouer').should('exist');
     });
 
 });

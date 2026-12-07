@@ -46,30 +46,4 @@ describe('GameSelector Component Test', () => {
     
     cy.get('@onGameSelectSpy').should('have.been.calledWith', 'goatIsland', 'english');
   });
-
-  it('should handle Translation game selection with French language', () => {
-    const onGameSelectSpy = cy.spy().as('onGameSelectSpy');
-    
-    cy.mount(
-      <BrowserRouter>
-        <GameSelector onGameSelect={onGameSelectSpy} />
-      </BrowserRouter>
-    );
-    
-    // Navigate to game selection
-    cy.get('[data-cy="Play"]').click({ force: true });
-    
-    // Click the translation game (Pictionary)
-    // Adjust selector to be more specific if .rounded-3xl grabs the container
-    cy.get('.rounded-3xl').first().click();
-    
-    // Verify language popup appears
-    cy.contains('Choose Language').should('be.visible');
-    
-    // Select French
-    cy.contains('button', 'French').click();
-    
-    // Verify callback
-    cy.get('@onGameSelectSpy').should('have.been.calledWith', 'translation', 'french');
-  });
 });

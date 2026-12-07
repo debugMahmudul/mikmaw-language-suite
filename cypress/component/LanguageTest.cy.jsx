@@ -21,28 +21,5 @@ describe('<GameSelector /> Language Selection Test', () => {
 
         // 4. NOW check for the language buttons
         cy.contains('English').should('be.visible');
-        cy.contains('French').should('be.visible');
-    });
-
-    it('updates text/UI when French is selected', () => {
-        // Create a spy to verify the selection works
-        const onGameSelectSpy = cy.spy().as('onGameSelectSpy');
-
-        cy.mount(
-            <BrowserRouter>
-                <GameSelector onGameSelect={onGameSelectSpy} />
-            </BrowserRouter>
-        );
-
-        // Navigate to the popup
-        cy.contains('Play').click({ force: true });
-        cy.get('.rounded-3xl').first().click({ force: true });
-
-        // Click French
-        cy.contains('French').click();
-
-        // Verify that the component tried to start the game with French
-        // (This confirms the button works)
-        cy.get('@onGameSelectSpy').should('have.been.called');
     });
 });

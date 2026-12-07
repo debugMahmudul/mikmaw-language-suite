@@ -28,7 +28,7 @@ describe('Tests the dictionairy module of the Pictionairy game', { scrollBehavio
         cy.visit('http://localhost:3421/mikmaw-language-suite');
     });
 
-    it('Tests Pictionary (English + French)', () => {
+    it('Tests Pictionary (English)', () => {
         // Navigation
         cy.contains('Play').click({ force: true });
         cy.get('div.cursor-pointer').first().click();

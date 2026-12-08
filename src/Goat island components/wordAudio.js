@@ -16,10 +16,7 @@
  *
  *   HINT WORDS HAVE NO SOUND FOR NOW: we have no real recordings of the hint
  *   words yet, and the old computer-voice placeholders said them wrong, so
- *   HINT_AUDIO below is empty and the hint screen plays no sound. When real
- *   recordings arrive, save them as MP3s in ./audio (for example
- *   ./audio/hint-fast.mp3), import them, and add them to HINT_AUDIO.
- *
+ *   HINT_AUDIO below is empty and the hint screen plays no sound.
  * Author(s): Mahmudul Hasan Hamim (A00466507)
  */
 
@@ -91,4 +88,7 @@ export function getHintAudio(hint) {
 //   TRY_AGAIN_SOUND      = "ktnu'kwalsi ap"   (try again)  - Incorrect screen
 export const CORRECT_ANSWER_SOUND = CorrectAnswerSound;
 export const TRY_AGAIN_SOUND = TryAgainSound;
+
+
+
 

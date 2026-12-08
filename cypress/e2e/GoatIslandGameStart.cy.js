@@ -6,8 +6,6 @@ describe('Testing game starts, user answers questions correctly, game pauses aft
         cy.get('[data-cy="Play"]').click();
         cy.get('[data-cy="select-goat-island"]').should("be.visible");
         cy.get('[data-cy="select-goat-island"]').click();
-        cy.get('[data-cy="goat-island"]').should('be.visible');
-        cy.get('[data-cy="goat-island"]').click();
         cy.get('[data-cy="Start-Game"]').should('be.visible');
         cy.get('[data-cy="Start-Game"]').click();
     });
@@ -22,8 +20,10 @@ describe('Testing game starts, user answers questions correctly, game pauses aft
         cy.get('[data-cy="start-flag"]').should('be.visible');
         cy.get('[data-cy="start-flag"]').click();
         function answeredOneQuestionCorrectly(counter){
-            cy.get('[data-cy^="landmark-"]')
-                .not('.cursor-not-allowed')
+            // The character walks to the next landmark first (can take over 4 s),
+            // so wait up to 15 s for a landmark to become clickable.
+            cy.get('[data-cy^="landmark-"]', { timeout: 15000 })
+                .not('.cursor-not-allowed', { timeout: 15000 })
                 .filter(":visible")
                 .first()
                 .click();

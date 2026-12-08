@@ -6,10 +6,12 @@
  *   because the player correctly answered all questions (completion) or
  *   ran out of attempts (failure). This modal provides visual feedback,
  *   performance results, and a path to restart the game.
+ *   Animation: when the whole island is finished, confetti rains down once.
  *
  * Authors: Kimone Barrett A00454699
  *          Mark Louis Tabudlong A00468931
  *          Thais Serpa
+ *          Jory Habab A00479529 (completion confetti)
  */
 
 import { useState } from "react";
@@ -20,6 +22,7 @@ import GameOverScreenBackground from '../Islandgame-images/GameOverScreenBackgro
 import Boy from '../Islandgame-images/boy.png';
 import Girl from '../Islandgame-images/girl.png';
 import Dictionary from "./dictionary";
+import { ConfettiBurst } from "../components/Celebration";
 
 const GameOver = ({isCompleted, resetGame, score, length, content, language}) => {
     const [openDict, setOpenDict] = useState(null);
@@ -86,6 +89,8 @@ const GameOver = ({isCompleted, resetGame, score, length, content, language}) =>
                 <img src={Boy} alt={'Boy'} className={'size-72 animate-bounce object-contain'}/>
                 <img src={Girl} alt={'Girl'} className={'size-72 animate-bounce object-contain'}/>
             </div>
+            {/* Only celebrate a finished island, not a game lost to running out of attempts */}
+            {isCompleted && <ConfettiBurst mode={'rain'} count={40} className={'z-40'}/>}
         </div>
     )
 }

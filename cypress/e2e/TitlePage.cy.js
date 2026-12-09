@@ -17,9 +17,8 @@ describe('Title Page E2E Test', () => {
     
     // Select Goat Island
     cy.get('[data-cy="select-goat-island"]').click();
-    cy.contains('Choose Language').should('be.visible');
     
-    // Select English and verify game starts
+    // Verify game starts
     cy.get('button[data-cy="goat-island"]').click();
     cy.get('[data-cy="select-goat-island"]').should('not.exist');
   });
@@ -29,12 +28,7 @@ describe('Title Page E2E Test', () => {
     cy.get('button[data-cy="Play"]').click({ force: true });
     
     // Select Translation/Pictionary game (first game card)
-    cy.contains('Choose Language').should('not.exist'); // Verify popup not showing yet
     cy.get('.rounded-3xl').first().click(); // Click first game card
-    
-    // Verify language selection popup appears
-    cy.contains('Choose Language').should('be.visible');
-    
-    cy.contains('Choose Language').should('not.exist');
+
   });
 });

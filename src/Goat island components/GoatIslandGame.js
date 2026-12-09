@@ -45,6 +45,7 @@ import { QuestionHeader } from "./components/QuestionHeader";
 import { LandmarkRipple } from "./components/Celebration";
 import { Landmarks } from "./landmarks";
 import { Questions } from "./questions";
+import { LANDMARK_SIZE, SEA_COLOR, STAGE_STYLE, TOKEN_WIDTH } from "./stageLayout";
 import SpriteWalker from "../components/spritewalker.jsx";
 import femaleStationary from "./Islandgame-images/girl.png";
 import femaleJump from "../components/images/femalejump.png";
@@ -52,17 +53,18 @@ import maleStationary from "./Islandgame-images/boy.png";
 import maleJump from "../components/images/malejump.png";
 
 // Where the character stands (feet position, % of the map) for each landmark in landmarks.js.
-// Index matches Landmarks[index]. Each point is the spot on the trail closest to that landmark's icon.
+// Index matches Landmarks[index]. Each point is on a trail right beside the landmark's icon,
+// chosen so the character never covers the icon when it stops there.
 const STAND_POINTS = [
-    { x: "21.4%", y: "41.6%" }, // 0 Bread
-    { x: "70.7%", y: "49.4%" }, // 1 ChildrenArea
-    { x: "81.0%", y: "39.3%" }, // 2 Dance
-    { x: "65.9%", y: "66.0%" }, // 3 Basket
-    { x: "38.9%", y: "79.9%" }, // 4 Drum
-    { x: "32.4%", y: "73.5%" }, // 5 Garden
-    { x: "23.0%", y: "84.4%" }, // 6 Photo
-    { x: "7.4%", y: "88.2%" }, // 7 HuntingAndFishing
-    { x: "14.4%", y: "51.5%" } // 8 Kayak
+    { x: "26.0%", y: "39.5%" }, // 0 Bread
+    { x: "75.1%", y: "45.4%" }, // 1 ChildrenArea
+    { x: "82.2%", y: "38.2%" }, // 2 Dance
+    { x: "68.8%", y: "62.2%" }, // 3 Basket
+    { x: "40.4%", y: "78.2%" }, // 4 Drum
+    { x: "33.8%", y: "68.2%" }, // 5 Garden
+    { x: "27.2%", y: "82.1%" }, // 6 Photo
+    { x: "3.2%", y: "80.9%" }, // 7 HuntingAndFishing
+    { x: "17.3%", y: "46.5%" } // 8 Kayak
 ];
 
 // Walking route for each segment, keyed by DESTINATION index: key "3" is the trail walked from
@@ -70,20 +72,20 @@ const STAND_POINTS = [
 // STAND_POINTS[key - 1] and ends at STAND_POINTS[key]. Traced along the trails in Island.png.
 const TRAIL_WAYPOINTS = {
     "1": [
-        { "x": "24.1%", "y": "39.8%" },
-        { "x": "26.5%", "y": "39.4%" },
-        { "x": "29.0%", "y": "39.7%" },
-        { "x": "40.1%", "y": "44.9%" },
+        { "x": "30.6%", "y": "40.3%" },
+        { "x": "39.2%", "y": "44.5%" },
+        { "x": "41.4%", "y": "45.7%" },
         { "x": "45.6%", "y": "49.5%" },
-        { "x": "53.4%", "y": "51.6%" },
-        { "x": "60.2%", "y": "52.2%" },
-        { "x": "67.8%", "y": "50.5%" }
+        { "x": "56.8%", "y": "52.1%" },
+        { "x": "61.0%", "y": "52.1%" },
+        { "x": "69.9%", "y": "49.8%" },
+        { "x": "72.4%", "y": "48.2%" }
     ],
     "2": [
         { "x": "78.4%", "y": "42.6%" }
     ],
     "3": [
-        { "x": "82.8%", "y": "37.9%" },
+        { "x": "82.9%", "y": "38.0%" },
         { "x": "83.8%", "y": "41.9%" },
         { "x": "83.7%", "y": "42.4%" },
         { "x": "80.5%", "y": "44.9%" },
@@ -92,40 +94,47 @@ const TRAIL_WAYPOINTS = {
         { "x": "71.1%", "y": "59.2%" }
     ],
     "4": [
-        { "x": "61.2%", "y": "70.2%" },
+        { "x": "66.4%", "y": "65.5%" },
+        { "x": "62.1%", "y": "69.5%" },
         { "x": "57.0%", "y": "71.4%" },
-        { "x": "53.8%", "y": "74.5%" },
+        { "x": "54.2%", "y": "74.3%" },
         { "x": "48.8%", "y": "75.8%" },
         { "x": "45.3%", "y": "73.3%" },
-        { "x": "44.0%", "y": "73.9%" },
-        { "x": "41.6%", "y": "75.3%" },
-        { "x": "40.7%", "y": "77.8%" }
+        { "x": "41.6%", "y": "75.3%" }
     ],
     "5": [
-        { "x": "31.3%", "y": "80.6%" },
-        { "x": "31.7%", "y": "75.1%" }
+        { "x": "41.6%", "y": "75.2%" },
+        { "x": "39.7%", "y": "70.3%" },
+        { "x": "37.2%", "y": "68.6%" },
+        { "x": "35.5%", "y": "64.2%" },
+        { "x": "35.0%", "y": "64.6%" }
     ],
     "6": [
+        { "x": "33.3%", "y": "71.9%" },
         { "x": "31.7%", "y": "75.1%" },
-        { "x": "31.1%", "y": "80.9%" },
-        { "x": "25.1%", "y": "82.5%" }
+        { "x": "31.2%", "y": "80.6%" }
     ],
     "7": [
+        { "x": "24.4%", "y": "82.9%" },
+        { "x": "21.7%", "y": "86.1%" },
         { "x": "20.5%", "y": "87.0%" },
         { "x": "18.1%", "y": "87.0%" },
         { "x": "15.3%", "y": "85.4%" },
-        { "x": "13.3%", "y": "85.1%" }
+        { "x": "13.3%", "y": "85.1%" },
+        { "x": "10.7%", "y": "86.2%" },
+        { "x": "7.8%", "y": "88.2%" },
+        { "x": "6.9%", "y": "88.2%" },
+        { "x": "4.3%", "y": "86.4%" },
+        { "x": "3.4%", "y": "85.2%" },
+        { "x": "3.0%", "y": "83.6%" }
     ],
     "8": [
-        { "x": "5.0%", "y": "87.0%" },
-        { "x": "3.4%", "y": "85.2%" },
-        { "x": "3.0%", "y": "83.6%" },
-        { "x": "3.3%", "y": "79.9%" },
         { "x": "5.8%", "y": "72.4%" },
         { "x": "6.0%", "y": "68.2%" },
         { "x": "7.2%", "y": "61.5%" },
         { "x": "9.4%", "y": "58.5%" },
-        { "x": "12.4%", "y": "56.3%" }
+        { "x": "12.4%", "y": "56.3%" },
+        { "x": "15.1%", "y": "50.1%" }
     ]
 };
 
@@ -709,7 +718,7 @@ const GoatIslandGame = () => {
     return (
         <div
             className={"h-screen w-full flex relative inset-0 justify-center items-center bg-cover bg-center bg-no-repeat overflow-hidden"}
-            style={{ backgroundImage: `url(${Background})` }}
+            style={{ backgroundImage: `url(${Background})`, height: "100dvh" }}
         >
             {gameStarted && !isGameOver && (
                 <button
@@ -981,6 +990,23 @@ const GoatIslandGame = () => {
                         <QuestionHeader currentQuestion={activeQuestion} content={content} />
                     </div>
 
+                    {/* MAP: scrolls sideways on narrow screens; the question, HUD and modals stay put */}
+                    <div
+                        className="absolute inset-0 overflow-x-auto overflow-y-hidden"
+                        style={{ backgroundColor: SEA_COLOR }}
+                        data-cy="map-scroller"
+                    >
+                    {/* STAGE: same shape as Island.png, so every percentage position lines up with the map */}
+                    <div
+                        className="relative"
+                        style={{
+                            ...STAGE_STYLE,
+                            backgroundImage: `url(${Background})`,
+                            backgroundSize: "100% 100%",
+                            backgroundRepeat: "no-repeat",
+                        }}
+                        data-cy="map-stage"
+                    >
                     {Landmarks.map((landmark, index) => {
                         const isTargetFlag = index === nextIndex;
                         const shouldBlip = isTargetFlag && hasArrivedAtCurrentFlag && !isMoving && !hideToken;
@@ -991,7 +1017,7 @@ const GoatIslandGame = () => {
                         return (
                             <div key={index}>
                                 <div
-                                    className={`size-24 absolute bg-center bg-cover bg-no-repeat transition-transform flex items-start justify-center
+                                    className={`absolute bg-center bg-cover bg-no-repeat transition-transform flex items-start justify-center
                                      ${shouldBlip ? "animate-pulse scale-105" : ""}
                                      ${activeIndex === index
                                             ? ""
@@ -1006,7 +1032,9 @@ const GoatIslandGame = () => {
                                             : landmark.Img})`,
                                         top: landmark.y,
                                         left: landmark.x,
-                                        visibility: isVisible ? "visible" : "hidden"
+                                        visibility: isVisible ? "visible" : "hidden",
+                                        width: LANDMARK_SIZE,
+                                        height: LANDMARK_SIZE
                                     }}
                                     onClick={(e) => {
                                         if (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag) return;
@@ -1038,7 +1066,7 @@ const GoatIslandGame = () => {
                                 src={activeWalkGif}
                                 idleSrc={activeIdleImage}
                                 isGif
-                                width="72px"
+                                width={TOKEN_WIDTH}
                                 isWalking={isMoving && !hideToken}
                                 flipX={flipX}
                             />
@@ -1053,6 +1081,8 @@ const GoatIslandGame = () => {
                             responseY={responseY}
                         />
                     )}
+                    </div>
+                    </div>
                     {answeredCorrectly && (
                         <AnsweredCorrectly
                             response={showImage}

@@ -11,6 +11,11 @@
  *   so this test does NOT check hint sound. It only checks that opening the
  *   screen does not try to play a sound that does not exist.
  *
+ *   AI use: the STPP planned this as my manually written test. I chose what
+ *   to check myself (the 5 checks listed in my STPP section), but an AI tool
+ *   (Claude) helped me write the Cypress code. I reviewed every line and ran
+ *   the test myself.
+ *
  * Author: Mahmudul Hasan Hamim (A00466507)
  */
 

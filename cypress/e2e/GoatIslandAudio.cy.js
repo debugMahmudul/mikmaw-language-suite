@@ -19,6 +19,24 @@
  *   AI use: these tests were generated with an AI tool (Claude) from my
  *   STPP test descriptions, then run and checked by me.
  *
+ *   My comment on the quality of these AI-generated tests:
+ *     Good points: each test is named with its requirement ID, uses data-cy
+ *     selectors, and checks the exact sound file, the timing and the start
+ *     position, not just "some sound played". Stubbing play() in
+ *     onBeforeLoad was a good idea: it also avoids the autoplay risk from
+ *     our STPP.
+ *     Problems I had to fix before they passed:
+ *       1. The steps to reach the game were out of date. Our start menu
+ *          had changed, so I updated them to match the current app.
+ *       2. In [GI-AUD-02] the list of play() calls was cleared when Cypress
+ *          queued each trial, not when it ran, so all trials shared one
+ *          list. It is now cleared inside cy.then().
+ *       3. Not the AI's fault: Cypress 12 showed a blank page in Chrome 158,
+ *          so I ran the tests in Electron.
+ *     Overall: a strong start that saved time, but the AI did not know how
+ *     our app looks today or how Cypress queues commands. The tests only
+ *     became correct after I ran them and fixed what failed.
+ *
  * Author: Mahmudul Hasan Hamim (A00466507)
  */
 

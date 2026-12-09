@@ -17,6 +17,20 @@
  *
  *   AI use: this test was written with help from an AI tool (Claude).
  *
+ *   My comment on how useful the AI was:
+ *     Very useful for the hard parts of this test. It showed how to stub
+ *     play() and pause() so each call records which sound file it was for and
+ *     where it started (currentTime), and how to use rerender() so this test
+ *     file can act as the driver and change the question like the game does.
+ *     It read the real code instead of my plan: the word uses
+ *     data-cy="mikmaw-word" in QuestionHeader, not "question-word" from the
+ *     STPP, and it took the sound files from WORD_AUDIO, so the test still
+ *     passed after we swapped the computer voices for real recordings.
+ *     Limits: I had to give it the real component and hook code, and check
+ *     each expected result myself (for example that the old sound is paused
+ *     when the question changes). It saved me a lot of time, but I still had
+ *     to understand and review every line.
+ *
  * Author: Mahmudul Hasan Hamim (A00466507)
  */
 

@@ -13,6 +13,19 @@
  *      exactly once; three clicks call it three times; the screen-reader
  *      label is 'Hear lentuk again'."
  *
+ *   My comment on the quality of this AI-generated test:
+ *     Good points: it did everything the prompt asked. It used the data-cy
+ *     selector (not CSS classes or text), so the test will not break if the
+ *     button's look changes. It used a Cypress stub for onReplay and checked
+ *     the exact number of calls (calledOnce / calledThrice), and it also
+ *     checked the screen-reader label. All 4 tests passed when I ran them.
+ *     Weak points: the AI only tested what I listed in the prompt, so the
+ *     test is only as good as my prompt. It tests the button on its own:
+ *     it cannot show that a real sound plays (that is covered by my
+ *     integration test, QuestionHeaderAudio.cy.jsx, and the E2E tests).
+ *     Overall: good quality for a small component, but a person still has
+ *     to decide WHAT to test.
+ *
  * Author: Mahmudul Hasan Hamim (A00466507) - test generated with AI (Claude), reviewed and run by me
  */
 

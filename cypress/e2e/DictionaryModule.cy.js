@@ -28,11 +28,10 @@ describe('Tests the dictionairy module of the Pictionairy game', { scrollBehavio
         cy.visit('http://localhost:3421/mikmaw-language-suite');
     });
 
-    it('Tests Pictionary (English)', () => {
+    it('Tests Pictionary', () => {
         // Navigation
         cy.contains('Play').click({ force: true });
         cy.get('div.cursor-pointer').first().click();
-        cy.contains('English').click();
         cy.get('img[alt="Dictionary"]').first().click();
 
         // Loop 1: Check all items open (Visible)

@@ -37,13 +37,8 @@ describe('GameSelector Component Test', () => {
     
     // Click on Goat Island game 
     cy.get('[data-cy="select-goat-island"]').click();
+
     
-    // Verify language selection popup appears
-    cy.contains('Choose Language').should('be.visible');
-    
-    // Select English language
-    cy.get('button[data-cy="goat-island"]').click();
-    
-    cy.get('@onGameSelectSpy').should('have.been.calledWith', 'goatIsland', 'english');
+    cy.get('@onGameSelectSpy').should('have.been.calledWith', 'goatIsland');
   });
 });

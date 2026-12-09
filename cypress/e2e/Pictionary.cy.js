@@ -5,7 +5,6 @@ describe("Mi'kmaw Pictionary", () => {
         cy.visit("http://localhost:3421/mikmaw-language-suite");
         cy.contains("Play", { matchCase: false }).click({ force: true });
         cy.get("div.cursor-pointer").first().click();
-        cy.contains("English").click();
     });
 
     it("Dropdown menu works and cycles through all months successfully", () => {

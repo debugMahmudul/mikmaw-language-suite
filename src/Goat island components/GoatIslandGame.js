@@ -20,6 +20,7 @@
  *          Thais Serpa
  *          Camille Williams A00474876
  *          Jory Habab A00479529 (landmark and streak animations)
+ *          Daksh Sharma A00470974 (trail animation,character selection setup,save state slots,character redesign)
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

@@ -1,3 +1,12 @@
+/**
+ * The real magic happens here
+ * Brings characters to life
+ * @author Daksh Sharma A00470974
+ * 
+ * 
+ */
+
+
 import React, { useEffect, useRef } from "react";
 
 export default function SpriteWalker({

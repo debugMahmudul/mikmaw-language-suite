@@ -40,6 +40,7 @@ import IncorrectAnswer from "./Modals/IncorrectAnswer";
 import { NoMoreHintsComponents } from "./Modals/NoHintsModalComponent";
 import { RandomAnimalFact } from "./Modals/RandomAnimalFact";
 import Dictionary from "./Modals/dictionary";
+import PlayerProfilesModal from "./components/PlayerProfilesModal";
 import { ActiveQuestionComponent } from "./components/ActiveQuestionComponent";
 import { QuestionHeader } from "./components/QuestionHeader";
 import { LandmarkRipple } from "./components/Celebration";
@@ -51,6 +52,12 @@ import femaleStationary from "./Islandgame-images/girl.png";
 import femaleJump from "../components/images/femalejump.png";
 import maleStationary from "./Islandgame-images/boy.png";
 import maleJump from "../components/images/malejump.png";
+import {
+    buildKidProfile,
+    clearLegacySave,
+    readKidProfiles,
+    writeKidProfiles,
+} from "./components/playerProfilesStorage";
 
 // Where the character stands (feet position, % of the map) for each landmark in landmarks.js.
 // Index matches Landmarks[index]. Each point is on a trail right beside the landmark's icon,
@@ -140,17 +147,9 @@ const TRAIL_WAYPOINTS = {
 
 const PERCENT_WALK_SPEED = 10; // ~10% of map per second
 const PIXEL_WALK_SPEED = 240;
-const SAVE_STORAGE_KEY = "goat_island_save_v1";
-const SAVE_SLOTS = [1, 2, 3];
 const LOAD_TRANSITION_MS = 350;
-
-function getSlotStorageKey(slotId) {
-    return `goat_island_save_slot_${slotId}`;
-}
-
-function isValidSaveObject(saveObj) {
-    return Boolean(saveObj && typeof saveObj === "object");
-}
+const MAX_HINTS = 3;
+const MAX_ATTEMPTS = 2;
 
 function parseCoord(value, fallback = 0) {
     if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
@@ -196,94 +195,26 @@ function shuffleQuestions(array) {
     return shuffled;
 }
 
-function readSaveByKey(key) {
-    try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return null;
-        return JSON.parse(raw);
-    } catch {
-        return null;
-    }
-}
-
-function writeSaveByKey(key, data) {
-    try {
-        localStorage.setItem(key, JSON.stringify(data));
-    } catch {
-        // Ignore storage quota errors
-    }
-}
-
-function deleteSaveByKey(key) {
-    try {
-        localStorage.removeItem(key);
-    } catch {
-        // Ignore storage errors
-    }
-}
-
-function readAllSlots() {
-    const map = {};
-    for (const slotId of SAVE_SLOTS) {
-        map[slotId] = readSaveByKey(getSlotStorageKey(slotId));
-    }
-    return map;
-}
-
 const GoatIslandGame = () => {
     const content = GOAT_ISLAND_LANGUAGE.english;
 
-    const startupInfo = useMemo(() => {
-        const allSlots = readAllSlots();
-        const filledSlots = SAVE_SLOTS
-            .map((slotId) => ({ slotId, data: allSlots[slotId] }))
-            .filter(({ data }) => isValidSaveObject(data));
+    const initialProfiles = useMemo(() => readKidProfiles(), []);
 
-        if (filledSlots.length === 1) {
-            return {
-                allSlots,
-                autoLoadSlot: filledSlots[0],
-                shouldOpenSlotModal: false,
-            };
-        }
+    const [profiles, setProfiles] = useState(initialProfiles);
+    const [activeProfileId, setActiveProfileId] = useState(null);
+    const [isSavingEnabled, setIsSavingEnabled] = useState(false);
+    const [openSaveSlotsModal, setOpenSaveSlotsModal] = useState(true);
+    const [profileModalStep, setProfileModalStep] = useState("ask-save");
 
-        if (filledSlots.length >= 2) {
-            return {
-                allSlots,
-                autoLoadSlot: null,
-                shouldOpenSlotModal: true,
-            };
-        }
-
-        const fallbackSave = readSaveByKey(SAVE_STORAGE_KEY);
-        if (isValidSaveObject(fallbackSave)) {
-            allSlots[1] = fallbackSave;
-            return {
-                allSlots,
-                autoLoadSlot: { slotId: 1, data: fallbackSave },
-                shouldOpenSlotModal: false,
-            };
-        }
-
-        return {
-            allSlots,
-            autoLoadSlot: null,
-            shouldOpenSlotModal: false,
-        };
-    }, []);
-
-    const initialSave = startupInfo.autoLoadSlot?.data || null;
+    const activeProfile = useMemo(
+        () => profiles.find((p) => p.id === activeProfileId) || null,
+        [profiles, activeProfileId]
+    );
 
     const [shuffledArray, setShuffledArray] = useState(() => shuffleQuestions(Questions));
-    const [completedLandmarks, setCompletedLandmarks] = useState(() => {
-        if (
-            Array.isArray(initialSave?.completedLandmarks) &&
-            initialSave.completedLandmarks.length === Landmarks.length
-        ) {
-            return initialSave.completedLandmarks.map(Boolean);
-        }
-        return new Array(Landmarks.length).fill(false);
-    });
+    const [completedLandmarks, setCompletedLandmarks] = useState(() =>
+        new Array(Landmarks.length).fill(false)
+    );
     const nextIndex = completedLandmarks.findIndex(isCompleted => isCompleted === false);
     const [pendingAdvanceIndex, setPendingAdvanceIndex] = useState(null);
     const [currentQuestion, setCurrentQuestion] = useState(null);
@@ -292,30 +223,17 @@ const GoatIslandGame = () => {
     const isCompleted = nextIndex === -1 && shuffledArray.length > 0;
     const isGameOver = isCompleted || Boolean(currentQuestion?.isGameOverDueToFailure);
 
-    const [isLoadingSaveFile, setIsLoadingSaveFile] = useState(() => Boolean(startupInfo.autoLoadSlot));
+    const [isLoadingSaveFile, setIsLoadingSaveFile] = useState(false);
     const [gameStarted, setGameStarted] = useState(false);
-    const [selectedCharacter, setSelectedCharacter] = useState(() =>
-        initialSave?.selectedCharacter === "male" ? "male" : "female"
-    );
+    const [selectedCharacter, setSelectedCharacter] = useState("female");
     const [hoveredCharacter, setHoveredCharacter] = useState(null);
     const [attempts, setAttempts] = useState(0);
-    const [score, setScore] = useState(() =>
-        typeof initialSave?.score === "number" ? initialSave.score : 0
-    );
-    const [numHints, setAvailableHints] = useState(() =>
-        typeof initialSave?.numHints === "number" ? initialSave.numHints : 0
-    );
+    const [score, setScore] = useState(0);
+    const [numHints, setAvailableHints] = useState(MAX_HINTS);
     const [showHints, setShowHint] = useState(null);
     const [noHints, setNoHints] = useState(null);
-    const MAX_HINTS = 3;
-    const MAX_ATTEMPTS = 2;
-    const [showImage, setShowImage] = useState(() =>
-        Array.isArray(initialSave?.unlockedWords) ? initialSave.unlockedWords : []
-    );
+    const [showImage, setShowImage] = useState([]);
     const [openDictionaryModal, setOpenDictionaryModal] = useState(false);
-    const [openSaveSlotsModal, setOpenSaveSlotsModal] = useState(() => startupInfo.shouldOpenSlotModal);
-    const [slotsData, setSlotsData] = useState(() => startupInfo.allSlots);
-    const [activeSlotId, setActiveSlotId] = useState(() => startupInfo.autoLoadSlot?.slotId ?? 1);
 
     const activeQuestion = currentQuestion && !currentQuestion.isGameOverDueToFailure
         ? currentQuestion.question
@@ -323,11 +241,10 @@ const GoatIslandGame = () => {
     const activeIndex = currentQuestion?.activeIndex;
     const responseX = currentQuestion?.x || 0;
     const responseY = currentQuestion?.y || 0;
+
     const [openFactModal, setOpenFactModal] = useState(false);
-    const [correctStreak, setCorrectStreak] = useState(() =>
-        typeof initialSave?.correctStreak === "number" ? initialSave.correctStreak : 0
-    );
- 
+    const [correctStreak, setCorrectStreak] = useState(0);
+
     // Landmark that was just completed (shows a short ripple on the map), and motion preference
     const [justCompletedIndex, setJustCompletedIndex] = useState(null);
     const rippleTimerRef = useRef(null);
@@ -343,9 +260,87 @@ const GoatIslandGame = () => {
     const [isSavingProgress, setIsSavingProgress] = useState(false);
     const saveTimerRef = useRef(null);
     const loadSaveTimerRef = useRef(null);
-    const snapToLoadedPointRef = useRef(Boolean(startupInfo.autoLoadSlot));
+    const snapToLoadedPointRef = useRef(false);
 
-    const runLoadSaveScreen = useCallback(() => {
+    useEffect(() => () => {
+        if (saveTimerRef.current) {
+            clearTimeout(saveTimerRef.current);
+        }
+        if (loadSaveTimerRef.current) {
+            clearTimeout(loadSaveTimerRef.current);
+        }
+    }, []);
+
+    const showBookSaveAnimation = useCallback(() => {
+        setIsSavingProgress(true);
+        if (saveTimerRef.current) {
+            clearTimeout(saveTimerRef.current);
+        }
+        saveTimerRef.current = setTimeout(() => {
+            setIsSavingProgress(false);
+        }, 1200);
+    }, []);
+
+    const syncProfileProgress = useCallback(
+        (patch = {}, { animate = false } = {}) => {
+            if (!isSavingEnabled || !activeProfileId) return;
+            setProfiles((prev) => {
+                const updated = prev.map((p) =>
+                    p.id === activeProfileId
+                        ? { ...p, ...patch, updatedAt: new Date().toISOString() }
+                        : p
+                );
+                writeKidProfiles(updated);
+                return updated;
+            });
+            if (animate) {
+                showBookSaveAnimation();
+            }
+        },
+        [activeProfileId, isSavingEnabled, showBookSaveAnimation]
+    );
+
+    const handlePlayWithoutSaving = useCallback(() => {
+        setIsSavingEnabled(false);
+        setActiveProfileId(null);
+        setOpenSaveSlotsModal(false);
+        setIsLoadingSaveFile(false);
+    }, []);
+
+    const applyProfileToBoard = useCallback((profile) => {
+        const normalizedCompleted =
+            Array.isArray(profile.completedLandmarks) &&
+            profile.completedLandmarks.length === Landmarks.length
+                ? profile.completedLandmarks.map(Boolean)
+                : new Array(Landmarks.length).fill(false);
+
+        const targetIdx = normalizedCompleted.findIndex((done) => !done);
+        const resolvedIdx = targetIdx >= 0 ? targetIdx : 0;
+
+        snapToLoadedPointRef.current = true;
+        setActiveProfileId(profile.id);
+        setIsSavingEnabled(true);
+        setCompletedLandmarks(normalizedCompleted);
+        setScore(typeof profile.score === "number" ? profile.score : 0);
+        setCorrectStreak(typeof profile.correctStreak === "number" ? profile.correctStreak : 0);
+        setAvailableHints(typeof profile.numHints === "number" ? profile.numHints : MAX_HINTS);
+        setShowImage(Array.isArray(profile.unlockedWords) ? profile.unlockedWords : []);
+        if (profile.selectedCharacter === "male" || profile.selectedCharacter === "female") {
+            setSelectedCharacter(profile.selectedCharacter);
+        }
+        setAttempts(0);
+        setCurrentQuestion(null);
+        setAnsweredCorrectly(false);
+        setPendingAdvanceIndex(null);
+        setShowRemainingAttempts(null);
+        setShowHint(null);
+        setNoHints(null);
+        setOpenFactModal(false);
+        setOpenSaveSlotsModal(false);
+        setIsMoving(false);
+        setHasArrivedAtCurrentFlag(true);
+        setPos(getStandPoint(resolvedIdx));
+
         if (loadSaveTimerRef.current) {
             clearTimeout(loadSaveTimerRef.current);
         }
@@ -357,121 +352,41 @@ const GoatIslandGame = () => {
         }, LOAD_TRANSITION_MS);
     }, []);
 
-    useEffect(() => {
-        if (startupInfo.autoLoadSlot) {
-            writeSaveByKey(SAVE_STORAGE_KEY, startupInfo.autoLoadSlot.data);
-            runLoadSaveScreen();
-        }
-        return () => {
-            if (saveTimerRef.current) {
-                clearTimeout(saveTimerRef.current);
-            }
-            if (loadSaveTimerRef.current) {
-                clearTimeout(loadSaveTimerRef.current);
-            }
-        };
-    }, [startupInfo, runLoadSaveScreen]);
-
-    const showBookSaveAnimation = useCallback(() => {
-        setIsSavingProgress(true);
-        if (saveTimerRef.current) {
-            clearTimeout(saveTimerRef.current);
-        }
-        saveTimerRef.current = setTimeout(() => {
-            setIsSavingProgress(false);
-        }, 1400);
-    }, []);
-
-    const buildSnapshot = useCallback(
-        (override = {}) => ({
-            version: 1,
-            savedAt: new Date().toISOString(),
-            selectedCharacter: override.selectedCharacter ?? selectedCharacter,
-            completedLandmarks: override.completedLandmarks ?? completedLandmarks,
-            score: override.score ?? score,
-            attempts: 0,
-            numHints: override.numHints ?? numHints,
-            correctStreak: override.correctStreak ?? correctStreak,
-            unlockedWords: override.unlockedWords ?? showImage,
-        }),
-        [
-            selectedCharacter,
-            completedLandmarks,
-            score,
-            numHints,
-            correctStreak,
-            showImage,
-        ]
-    );
-
-    const saveGameSnapshot = useCallback(
-        (override = {}, { animate = true, slotId = activeSlotId } = {}) => {
-            const payload = buildSnapshot(override);
-            writeSaveByKey(SAVE_STORAGE_KEY, payload);
-            if (slotId) {
-                writeSaveByKey(getSlotStorageKey(slotId), payload);
-                setSlotsData(readAllSlots());
-            }
-            if (animate) {
-                showBookSaveAnimation();
-            }
-            return payload;
+    const handleCreateKidProfile = useCallback(
+        ({ name, avatarId, emoji }) => {
+            const created = buildKidProfile({
+                name,
+                avatarId,
+                emoji,
+                totalLandmarks: Landmarks.length,
+                selectedCharacter,
+                maxHints: MAX_HINTS,
+            });
+            const updated = [...profiles, created];
+            setProfiles(updated);
+            writeKidProfiles(updated);
+            applyProfileToBoard(created);
         },
-        [activeSlotId, buildSnapshot, showBookSaveAnimation]
+        [applyProfileToBoard, profiles, selectedCharacter]
     );
 
-    const [pos, setPos] = useState(() => getStandPoint(Math.max(nextIndex, 0)));
+    const handleDeleteKidProfile = useCallback(
+        (profileId) => {
+            const updated = profiles.filter((p) => p.id !== profileId);
+            setProfiles(updated);
+            writeKidProfiles(updated);
+            if (activeProfileId === profileId) {
+                setActiveProfileId(null);
+                setIsSavingEnabled(false);
+            }
+        },
+        [activeProfileId, profiles]
+    );
+
+    const [pos, setPos] = useState(() => getStandPoint(0));
     const [isMoving, setIsMoving] = useState(false);
     const [hasArrivedAtCurrentFlag, setHasArrivedAtCurrentFlag] = useState(true);
     const [flipX, setFlipX] = useState(false);
-
-    const handleLoadSlot = useCallback(
-        (slotId) => {
-            const slotSave = readSaveByKey(getSlotStorageKey(slotId));
-            if (!isValidSaveObject(slotSave)) return;
-
-            const normalizedCompleted =
-                Array.isArray(slotSave.completedLandmarks) &&
-                slotSave.completedLandmarks.length === Landmarks.length
-                    ? slotSave.completedLandmarks.map(Boolean)
-                    : new Array(Landmarks.length).fill(false);
-
-            const targetIdx = normalizedCompleted.findIndex(done => !done);
-            const resolvedIdx = targetIdx >= 0 ? targetIdx : 0;
-
-            snapToLoadedPointRef.current = true;
-            setActiveSlotId(slotId);
-            setCompletedLandmarks(normalizedCompleted);
-            setScore(typeof slotSave.score === "number" ? slotSave.score : 0);
-            setCorrectStreak(typeof slotSave.correctStreak === "number" ? slotSave.correctStreak : 0);
-            setAvailableHints(typeof slotSave.numHints === "number" ? slotSave.numHints : MAX_HINTS);
-            setShowImage(Array.isArray(slotSave.unlockedWords) ? slotSave.unlockedWords : []);
-            if (slotSave.selectedCharacter === "male" || slotSave.selectedCharacter === "female") {
-                setSelectedCharacter(slotSave.selectedCharacter);
-            }
-            setAttempts(0);
-            setCurrentQuestion(null);
-            setAnsweredCorrectly(false);
-            setPendingAdvanceIndex(null);
-            setShowRemainingAttempts(null);
-            setShowHint(null);
-            setNoHints(null);
-            setOpenFactModal(false);
-            setOpenSaveSlotsModal(false);
-            setIsMoving(false);
-            setHasArrivedAtCurrentFlag(true);
-            setPos(getStandPoint(resolvedIdx));
-
-            writeSaveByKey(SAVE_STORAGE_KEY, slotSave);
-            runLoadSaveScreen();
-        },
-        [runLoadSaveScreen]
-    );
-
-    const handleEraseSlot = useCallback((slotId) => {
-        deleteSaveByKey(getSlotStorageKey(slotId));
-        setSlotsData(readAllSlots());
-    }, []);
 
     const activeWalkGif = selectedCharacter === "female" ? FemaleWalkGif : MaleWalkGif;
     const activeIdleImage = selectedCharacter === "female" ? femaleStationary : maleStationary;
@@ -570,7 +485,9 @@ const GoatIslandGame = () => {
     }, [gameStarted, isGameOver, nextIndex]);
 
     const startGame = useCallback(() => {
-        setPos(getStandPoint(nextIndex >= 0 ? nextIndex : 0));
+        const startIdx = nextIndex >= 0 ? nextIndex : 0;
+        const resolvedHints = numHints > 0 ? numHints : MAX_HINTS;
+        setPos(getStandPoint(startIdx));
         setIsMoving(false);
         setHasArrivedAtCurrentFlag(true);
         setPendingAdvanceIndex(null);
@@ -578,8 +495,13 @@ const GoatIslandGame = () => {
         setIsLoadingSaveFile(false);
         setOpenSaveSlotsModal(false);
         setGameStarted(true);
-        setAvailableHints(prev => (prev > 0 ? prev : MAX_HINTS));
-    }, [nextIndex]);
+        setAvailableHints(resolvedHints);
+
+        syncProfileProgress({
+            selectedCharacter,
+            numHints: resolvedHints,
+        });
+    }, [nextIndex, numHints, selectedCharacter, syncProfileProgress]);
 
     function handleImageClick(index) {
         if (isMoving || !hasArrivedAtCurrentFlag || index !== nextIndex) return;
@@ -621,14 +543,16 @@ const GoatIslandGame = () => {
                     setCorrectStreak(nextStreak);
                 }
 
-                saveGameSnapshot(
+                syncProfileProgress(
                     {
+                        selectedCharacter,
                         completedLandmarks: updatedCompleted,
                         score: nextScore,
                         correctStreak: streakToSave,
                         unlockedWords: nextUnlocked,
+                        numHints,
                     },
-                    { animate: true, slotId: activeSlotId }
+                    { animate: true }
                 );
             } else {
                 const newAttempts = attempts + 1;
@@ -644,14 +568,15 @@ const GoatIslandGame = () => {
             }
         },
         [
-            activeSlotId,
             attempts,
             completedLandmarks,
             correctStreak,
             currentQuestion,
-            saveGameSnapshot,
+            numHints,
             score,
+            selectedCharacter,
             showImage,
+            syncProfileProgress,
         ]
     );
 
@@ -678,8 +603,9 @@ const GoatIslandGame = () => {
     }
 
     const resetGame = useCallback(() => {
-        deleteSaveByKey(SAVE_STORAGE_KEY);
-        setCompletedLandmarks(new Array(Landmarks.length).fill(false));
+        clearLegacySave();
+        const freshCompleted = new Array(Landmarks.length).fill(false);
+        setCompletedLandmarks(freshCompleted);
         setPendingAdvanceIndex(null);
         setShuffledArray(() => shuffleQuestions(Questions));
         setAnsweredCorrectly(false);
@@ -701,7 +627,15 @@ const GoatIslandGame = () => {
         setHasArrivedAtCurrentFlag(true);
         setFlipX(false);
         setPos(getStandPoint(0));
-    }, []);
+
+        syncProfileProgress({
+            completedLandmarks: freshCompleted,
+            score: 0,
+            correctStreak: 0,
+            unlockedWords: [],
+            numHints: MAX_HINTS,
+        });
+    }, [syncProfileProgress]);
 
     const getHint = useCallback(() => {
         setShowRemainingAttempts(null);
@@ -710,10 +644,17 @@ const GoatIslandGame = () => {
             setShowHint(false);
             setNoHints(true);
         } else {
-            setAvailableHints(prev => Math.max(0, prev - 1));
+            const nextHints = Math.max(0, numHints - 1);
+            setAvailableHints(nextHints);
             setShowHint(true);
+            syncProfileProgress({ numHints: nextHints });
         }
-    }, [numHints]);
+    }, [numHints, syncProfileProgress]);
+
+    const playerBadgeLabel =
+        isSavingEnabled && activeProfile
+            ? `${activeProfile.emoji} ${activeProfile.name}`
+            : "🎮 Just Playing";
 
     return (
         <div
@@ -724,13 +665,13 @@ const GoatIslandGame = () => {
                 <button
                     type="button"
                     onClick={() => {
-                        setSlotsData(readAllSlots());
+                        setProfiles(readKidProfiles());
+                        setProfileModalStep("pick-profile");
                         setOpenSaveSlotsModal(true);
                     }}
-                    data-cy="open-save-slots-btn"
                     className="fixed bottom-4 right-4 z-40 px-3.5 py-1.5 rounded-xl bg-amber-200/95 hover:bg-amber-300 text-amber-950 border-2 border-amber-700 font-bold font-comic text-sm shadow-md cursor-pointer"
                 >
-                    Save Files (Slot {activeSlotId})
+                    {playerBadgeLabel}
                 </button>
             )}
 
@@ -749,7 +690,6 @@ const GoatIslandGame = () => {
 
             <div className={"inset-0 absolute pointer-events-none z-20 p-3"}>
                 <GiPawPrint
-                    data-cy={"dictionary-button"}
                     className={"pointer-events-auto cursor-pointer size-20 text-yellow-600 hover:scale-110"}
                     onClick={() => setOpenDictionaryModal(true)}
                 />
@@ -762,7 +702,6 @@ const GoatIslandGame = () => {
                         // Re-keyed on every change, so the pill gives a little bump when the streak goes up
                         <motion.span
                             key={`streak-${correctStreak}`}
-                            data-cy="streak-pill"
                             className="px-3 py-1 rounded-full bg-white/85 font-bold font-comic text-sm shadow"
                             initial={correctStreak > 0 && !reduceMotion ? { scale: 1.35, backgroundColor: "#FDE68A" } : false}
                             animate={{ scale: 1, backgroundColor: "rgba(255, 255, 255, 0.85)" }}
@@ -791,105 +730,17 @@ const GoatIslandGame = () => {
             )}
 
             {openSaveSlotsModal && (
-                <div
-                    data-cy="save-slots-modal"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-                >
-                    <div className="w-full max-w-md rounded-2xl bg-amber-100 border-4 border-amber-800 p-5 shadow-2xl font-comic text-amber-950">
-                        <div className="flex items-center justify-between border-b-2 border-amber-700/40 pb-2.5 mb-4">
-                            <h2 className="text-xl font-bold tracking-wide">
-                                Select Save File
-                            </h2>
-                            <button
-                                type="button"
-                                onClick={() => setOpenSaveSlotsModal(false)}
-                                className="px-2.5 py-1 rounded-lg bg-amber-800 text-amber-50 text-xs font-bold cursor-pointer"
-                            >
-                                Close
-                            </button>
-                        </div>
-
-                        <div className="flex flex-col gap-3">
-                            {SAVE_SLOTS.map((slotId) => {
-                                const slot = slotsData[slotId];
-                                const hasContent = isValidSaveObject(slot);
-                                const completedCount = Array.isArray(slot?.completedLandmarks)
-                                    ? slot.completedLandmarks.filter(Boolean).length
-                                    : 0;
-                                const isCurrentSlot = activeSlotId === slotId;
-
-                                return (
-                                    <div
-                                        key={slotId}
-                                        className={`rounded-xl border-2 p-3 flex items-center justify-between gap-3 ${
-                                            isCurrentSlot
-                                                ? "bg-amber-200/90 border-amber-700"
-                                                : "bg-white/90 border-amber-500/60"
-                                        }`}
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold text-base">
-                                                    File {slotId}
-                                                </span>
-                                                {isCurrentSlot && (
-                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-800 text-amber-50 font-bold">
-                                                        Active
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            {hasContent ? (
-                                                <p className="text-xs text-amber-900 mt-0.5">
-                                                    {slot.selectedCharacter === "male" ? "Male" : "Female"} •{" "}
-                                                    {completedCount}/{Landmarks.length} Landmarks • Score:{" "}
-                                                    {slot.score ?? 0}
-                                                </p>
-                                            ) : (
-                                                <p className="text-xs italic text-amber-800/75 mt-0.5">
-                                                    — Empty File —
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5 shrink-0">
-                                            {hasContent && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleLoadSlot(slotId)}
-                                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                                                >
-                                                    Load
-                                                </button>
-                                            )}
-
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setActiveSlotId(slotId);
-                                                    saveGameSnapshot({}, { animate: true, slotId });
-                                                }}
-                                                className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
-                                            >
-                                                Save
-                                            </button>
-
-                                            {hasContent && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleEraseSlot(slotId)}
-                                                    className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
-                                                >
-                                                    Erase
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </div>
+                <PlayerProfilesModal
+                    profiles={profiles}
+                    activeProfileId={activeProfileId}
+                    initialStep={profileModalStep}
+                    totalLandmarks={Landmarks.length}
+                    onPlayWithoutSaving={handlePlayWithoutSaving}
+                    onSelectProfile={applyProfileToBoard}
+                    onCreateProfile={handleCreateKidProfile}
+                    onDeleteProfile={handleDeleteKidProfile}
+                    onClose={gameStarted ? () => setOpenSaveSlotsModal(false) : null}
+                />
             )}
 
             {isGameOver ? (
@@ -905,11 +756,11 @@ const GoatIslandGame = () => {
             ) : isLoadingSaveFile ? (
                 <div className="z-20 flex items-center gap-3 rounded-2xl bg-amber-50/95 border-2 border-amber-500 px-6 py-4 shadow-xl">
                     <span className="text-xl font-bold font-comic text-amber-950">
-                        Loading save file
+                        Loading player game
                     </span>
                     <img
                         src={BookFlippingGif}
-                        alt="Loading save file"
+                        alt="Loading player game"
                         className="w-10 h-9 object-contain"
                     />
                 </div>
@@ -968,19 +819,18 @@ const GoatIslandGame = () => {
                             alt={"Play Flag"}
                             onClick={startGame}
                             className={"size-28 hover:scale-105 hover:animate-none cursor-pointer animate-pulse"}
-                            data-cy="start-flag"
                         />
 
                         <button
                             type="button"
                             onClick={() => {
-                                setSlotsData(readAllSlots());
+                                setProfiles(readKidProfiles());
+                                setProfileModalStep("pick-profile");
                                 setOpenSaveSlotsModal(true);
                             }}
-                            data-cy="start-save-slots-btn"
                             className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 border-2 border-amber-700 font-bold font-comic text-sm shadow-lg cursor-pointer"
                         >
-                            Save Files
+                            Players
                         </button>
                     </div>
                 </div>
@@ -1041,7 +891,6 @@ const GoatIslandGame = () => {
                                         e.stopPropagation();
                                         handleImageClick(index);
                                     }}
-                                    data-cy={`landmark-${index}`}
                                 />
                                 {justCompletedIndex === index && isVisible && (
                                     <LandmarkRipple top={landmark.y} left={landmark.x} />
@@ -1052,7 +901,6 @@ const GoatIslandGame = () => {
 
                     {nextIndex !== -1 && (
                         <div
-                            data-cy="player-token"
                             className={`absolute pointer-events-none z-10 ${
                                 hideToken ? "hidden" : ""
                             }`}

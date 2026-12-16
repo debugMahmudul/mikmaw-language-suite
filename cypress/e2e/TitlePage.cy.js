@@ -1,6 +1,6 @@
 describe('Title Page E2E Test', () => {
   beforeEach(() => {
-    cy.visit('http://localhost:3421/mikmaw-language-suite');
+    cy.visit('/');
   });
 
   it('should navigate from title to game selection', () => {
@@ -19,7 +19,9 @@ describe('Title Page E2E Test', () => {
     cy.get('[data-cy="select-goat-island"]').click();
     
     // Verify game starts
-    cy.get('button[data-cy="goat-island"]').click();
+    cy.get('[data-cy="Start-Game"]').click();
+    cy.contains('button', 'No, Just Play').click();
+    cy.get('img[alt="Play Flag"]').should('be.visible').click();
     cy.get('[data-cy="select-goat-island"]').should('not.exist');
   });
 

@@ -27,7 +27,8 @@ describe("Integration: GoatIslandGame + ActiveQuestionComponent + landmarks + qu
         });
 
         cy.mount(<GoatIslandGame />);
-        cy.get('[data-cy="start-flag"]').click();
+        cy.contains("button", "No, Just Play").click();
+        cy.get('img[alt="Play Flag"]').click();
     });
 
     it("has a question available for every landmark", () => {

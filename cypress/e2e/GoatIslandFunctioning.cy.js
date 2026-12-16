@@ -9,7 +9,6 @@
  * 
  * Author: Camille Williams (A00474876)
  */
-const GAME_URL = "http://localhost:3421/mikmaw-language-suite";
 
 // Tour Map positions, written out here on purpose so the test notices
 // if landmarks.js is changed by accident.
@@ -26,16 +25,17 @@ const TOUR_MAP = [
 ];
 
 function openGoatIslandGame() {
-    cy.visit(GAME_URL, {
+    cy.visit("", {
         onBeforeLoad(win) {
             // no real sound, and no autoplay errors
             cy.stub(win.HTMLMediaElement.prototype, "play").resolves();
         },
     });
-    cy.get('[data-cy="Play"]').should("be.visible").click();
-    cy.get('[data-cy="select-goat-island"]').should("be.visible").click();
-    cy.contains("button", /^play$/i).should("be.visible").click();
-    cy.get('[data-cy="start-flag"]').should("be.visible").click();
+    cy.get('[data-cy="Play"]').click();
+    cy.get('[data-cy="select-goat-island"]').click();
+    cy.get('[data-cy="Start-Game"]').click();
+    cy.contains("button", "No, Just Play").click();
+    cy.get('img[alt="Play Flag"]').should("be.visible").click();
 }
 
 function openFirstQuestion() {

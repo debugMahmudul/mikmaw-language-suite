@@ -12,7 +12,8 @@
  *   The last test resizes the browser to check the layout at different screen sizes and zoom levels.
  *
  * Notes:
- *   - The website must be running first (npm.cmd start) on port 3421.
+ *   - The website must be running first (npm.cmd start) on port 3421, or via CYPRESS_BASE_URL
+ *     (for example pointing to ugdev on port 8801).
  *   - Cypress clears saved games (localStorage) before every test, so each test starts fresh.
  *   - Run with: npx.cmd cypress open --e2e
  *
@@ -20,8 +21,6 @@
  */
 
 /* ---------------------------- GLOBAL CONSTANTS ---------------------------- */
-
-const APP_URL = 'http://localhost:3421/mikmaw-language-suite';
 
 const DESKTOP_VIEWPORT = { width: 1280, height: 720 };
 
@@ -57,10 +56,14 @@ const TARGET_LANDMARK = '[data-cy^="landmark-"]:not(.cursor-not-allowed)';
  */
 function openGoatIslandStartScreen() {
     cy.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
-    cy.visit(APP_URL);
-    cy.get('[data-cy="Play"]').should('be.visible').click();
-    cy.get('[data-cy="select-goat-island"]').should('be.visible').click();
-    cy.get('[data-cy="Start-Game"]').should('be.visible');
+    cy.visit("", {
+        onBeforeLoad(win) {
+            win.localStorage.clear();
+        },
+    });
+    cy.get('[data-cy="Play"]', { timeout: 10000 }).should('be.visible').click();
+    cy.get('[data-cy="select-goat-island"]', { timeout: 10000 }).should('be.visible').click();
+    cy.contains('button', TEXT.learnWords, { timeout: 10000 }).should('be.visible');
 }
 
 /**
@@ -69,8 +72,9 @@ function openGoatIslandStartScreen() {
  * Author: Sahir Amaan A00489657
  */
 function startNewGame() {
-    cy.get('[data-cy="Start-Game"]').click();
-    cy.get('[data-cy="start-flag"]').should('be.visible').click();
+    cy.get('[data-cy="Start-Game"]', { timeout: 10000 }).should('be.visible').click();
+    cy.contains('button', /no, just play/i, { timeout: 10000 }).should('be.visible').click();
+    cy.get('img[alt="Play Flag"]', { timeout: 10000 }).should('be.visible').click();
 }
 
 /**
@@ -143,7 +147,7 @@ describe('Goat Island: Island Dictionary', () => {
         expectDictionaryOpenWithAnimals(TOTAL_ANIMALS);
 
         exitDictionary();
-        cy.get('[data-cy="Start-Game"]').should('be.visible');
+        cy.contains('button', TEXT.learnWords).should('be.visible');
     });
 
     it('is empty at the start of a new game', () => {

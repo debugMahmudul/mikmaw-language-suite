@@ -690,6 +690,7 @@ const GoatIslandGame = () => {
 
             <div className={"inset-0 absolute pointer-events-none z-20 p-3"}>
                 <GiPawPrint
+                    data-cy="dictionary-button"
                     className={"pointer-events-auto cursor-pointer size-20 text-yellow-600 hover:scale-110"}
                     onClick={() => setOpenDictionaryModal(true)}
                 />
@@ -865,33 +866,34 @@ const GoatIslandGame = () => {
                             : (isTargetFlag || completedLandmarks[index]);
 
                         return (
-                            <div key={index}>
+                             <div key={index}>
                                 <div
+                                    data-cy={`landmark-${index}`}
                                     className={`absolute bg-center bg-cover bg-no-repeat transition-transform flex items-start justify-center
                                      ${shouldBlip ? "animate-pulse scale-105" : ""}
                                      ${activeIndex === index
-                                            ? ""
-                                            : (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag
-                                                ? "cursor-not-allowed"
-                                                : "hover:scale-105 hover:cursor-pointer"
-                                            )
-                                        }`}
-                                    style={{
-                                        backgroundImage: `url(${completedLandmarks[index]
-                                            ? CheckMark
-                                            : landmark.Img})`,
-                                        top: landmark.y,
-                                        left: landmark.x,
-                                        visibility: isVisible ? "visible" : "hidden",
-                                        width: LANDMARK_SIZE,
-                                        height: LANDMARK_SIZE
-                                    }}
-                                    onClick={(e) => {
-                                        if (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag) return;
-                                        e.stopPropagation();
-                                        handleImageClick(index);
-                                    }}
-                                />
+                                        ? ""
+                                        : (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag
+                                            ? "cursor-not-allowed"
+                                            : "hover:scale-105 hover:cursor-pointer"
+                                        )
+                                    }`}
+                                style={{
+                                    backgroundImage: `url(${completedLandmarks[index]
+                                        ? CheckMark
+                                        : landmark.Img})`,
+                                    top: landmark.y,
+                                    left: landmark.x,
+                                    visibility: isVisible ? "visible" : "hidden",
+                                    width: LANDMARK_SIZE,
+                                    height: LANDMARK_SIZE
+                                }}
+                                onClick={(e) => {
+                                    if (hideToken || !isTargetFlag || isMoving || !hasArrivedAtCurrentFlag) return;
+                                    e.stopPropagation();
+                                    handleImageClick(index);
+                                }}
+                            />
                                 {justCompletedIndex === index && isVisible && (
                                     <LandmarkRipple top={landmark.y} left={landmark.x} />
                                 )}

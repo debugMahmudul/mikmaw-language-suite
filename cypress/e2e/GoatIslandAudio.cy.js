@@ -11,7 +11,8 @@
  *   from what position, without making any sound. This also stops the
  *   browser's autoplay blocking from failing the tests (STPP risk).
  *
- *   Run with the app started (npm start) at http://localhost:3421.
+ *   Run with the app started (npm start) at http://localhost:3421/mikmaw-language-suite
+ *   (or set CYPRESS_BASE_URL to target another host/port such as ugdev:8801).
  *   [GI-AUD-02] runs AUDIO_TRIALS separate trials (default 20, so 95% = 19 of 20).
  *   For the full 100 trials in the requirement:
  *       npx cypress run --spec cypress/e2e/GoatIslandAudio.cy.js --env AUDIO_TRIALS=100
@@ -39,9 +40,6 @@
  *
  * Author: Mahmudul Hasan Hamim (A00466507)
  */
-
-// Can be changed with --env APP_URL=... (e.g. to test another port).
-const APP_URL = Cypress.expose("APP_URL") || "http://localhost:3421/mikmaw-language-suite";
 
 // Each Mi'kmaw word's sound file name (wordAudio.js) and its hint (questions.js).
 // The E2E bundle cannot import the game's MP3/PNG files, so the names are listed here.
@@ -72,7 +70,7 @@ function openGoatIslandGame() {
     // Reset when this step RUNS (not when Cypress queues it), so each trial starts empty.
     cy.then(() => { plays = []; });
     cy.viewport(1280, 720);
-    cy.visit(APP_URL, {
+    cy.visit("", {
         onBeforeLoad(win) {
             win.localStorage.clear(); // start without old save files
             cy.stub(win.HTMLMediaElement.prototype, "play").callsFake(function () {
@@ -83,8 +81,9 @@ function openGoatIslandGame() {
     });
     cy.get('[data-cy="Play"]').click();
     cy.get('[data-cy="select-goat-island"]').click();
-    cy.get('[data-cy="Start-Game"]').click(); // "Play" on the How to Play screen
-    cy.get('[data-cy="start-flag"]').should("be.visible").click();
+    cy.get('[data-cy="Start-Game"]').click();
+    cy.contains("button", "No, Just Play").click();
+    cy.get('img[alt="Play Flag"]').should("be.visible").click();
 }
 
 // Clicks the next landmark the child is allowed to click (this shows a Question).

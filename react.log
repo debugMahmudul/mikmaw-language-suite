@@ -1,7 +1,7 @@
 nohup: ignoring input
 
-> lab5@0.1.0 start
-> cross-env PORT=3421 react-scripts --max-old-space-size=4096 start
+> mikmaw-language-suite@0.1.0 start
+> cross-env PORT=8801 react-scripts --max-old-space-size=4096 start
 
 Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
   npx update-browserslist-db@latest
@@ -13,9 +13,9 @@ Starting the development server...
 
 Compiled successfully!
 
-You can now view lab5 in the browser.
+You can now view mikmaw-language-suite in the browser.
 
-  http://localhost:3421/Mi-kmaq-Language-Learning-App
+  http://localhost:8801/Mi-kmaq-Language-Learning-App
 
 Note that the development build is not optimized.
 To create a production build, use npm run build.

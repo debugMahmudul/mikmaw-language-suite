@@ -56,7 +56,8 @@ describe("<GoatIslandGame /> landmark placement (AI-generated)", () => {
                 cy.clearLocalStorage(); // no saved game from an earlier test
                 cy.viewport(width, height);
                 cy.mount(<GoatIslandGame />);
-                cy.get('[data-cy="start-flag"]').click();
+                cy.contains("button", "No, Just Play").click();
+                cy.get('img[alt="Play Flag"]').click();
                 cy.get('[data-cy^="landmark-"]').should("have.length", Landmarks.length);
             });
 

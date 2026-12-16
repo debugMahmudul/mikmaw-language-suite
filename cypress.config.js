@@ -94,6 +94,7 @@ module.exports = defineConfig({
         },
     },
     e2e: {
+        baseUrl: 'http://localhost:8801/mikmaw-language-suite',
         setupNodeEvents(on, config) {
             // implement node event listeners here
         },

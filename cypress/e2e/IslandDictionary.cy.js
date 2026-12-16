@@ -11,10 +11,10 @@
  *   Each test also checks that the exit door closes the dictionary and returns to the same screen.
  *   The last test resizes the browser to check the layout at different screen sizes and zoom levels.
  *
- * Notes:
- *   - The website must be running first (npm.cmd start) on port 3421, or via CYPRESS_BASE_URL
- *     (for example pointing to ugdev on port 8801).
- *   - Cypress clears saved games (localStorage) before every test, so each test starts fresh.
+* Notes:
+ *   - The website must be running first (npm.cmd start) on port 8801, or via CYPRESS_BASE_URL
+ *     (e.g. pointing to localhost:8801 or ugdev on port 8801).
+ *   - onBeforeLoad clears localStorage when opening the start screen so each run starts fresh.
  *   - Run with: npx.cmd cypress open --e2e
  *
  * Author: Sahir Amaan A00489657

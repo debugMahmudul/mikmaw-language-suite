@@ -11,7 +11,7 @@
  *   from what position, without making any sound. This also stops the
  *   browser's autoplay blocking from failing the tests (STPP risk).
  *
- *   Run with the app started (npm start) at http://localhost:3421/mikmaw-language-suite
+ *   Run with the app started (npm start) at http://localhost:8801/mikmaw-language-suite
  *   (or set CYPRESS_BASE_URL to target another host/port such as ugdev:8801).
  *   [GI-AUD-02] runs AUDIO_TRIALS separate trials (default 20, so 95% = 19 of 20).
  *   For the full 100 trials in the requirement:

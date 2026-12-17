@@ -80,7 +80,8 @@ describe('JH-MOD-1: SpriteWalker canvas mode', () => {
   it('keeps the idle frame unchanged while isWalking is false', () => {
     mountWalker({ isWalking: false, idleFrame: 1 });
 
-    loadedCanvas().then((canvas) => {
+    loadedCanvas().then(($canvas) => {
+      const canvas = $canvas[0];
       expectPixel(canvas, IDLE_BLUE_PIXEL);
       const idleImage = canvas.toDataURL();
 
@@ -95,7 +96,8 @@ describe('JH-MOD-1: SpriteWalker canvas mode', () => {
   it('changes frames over time while isWalking is true', () => {
     mountWalker({ isWalking: true });
 
-    loadedCanvas().then((canvas) => {
+    loadedCanvas().then(($canvas) => {
+      const canvas = $canvas[0];
       const firstImage = canvas.toDataURL();
 
       advanceFrame(100)

@@ -22,9 +22,13 @@ import { TRY_AGAIN_SOUND } from "../wordAudio";
 import Scroll from "../Islandgame-images/DictionaryBackground.png";
 import IslandBackground from "../Islandgame-images/StartScreenBackground.png";
 import Girl from "../Islandgame-images/girl.png";
+import Boy from "../Islandgame-images/boy.png";
 
-const IncorrectAnswer = ({getHintFunction, attempts, close, content}) => {
+const IncorrectAnswer = ({getHintFunction, attempts, close, content, selectedCharacter = "female" }) => {
 
+    const isMale = selectedCharacter === "male";
+    const characterSrc = isMale ? Boy : Girl;
+    const characterAlt = isMale ? "Boy" : "Girl";
     // Plays "ktnu'kwalsi ap" once when this screen opens (and stops if the child moves on quickly).
     useWordAudio(TRY_AGAIN_SOUND);
     const reduceMotion = useReducedMotion();
@@ -34,7 +38,7 @@ const IncorrectAnswer = ({getHintFunction, attempts, close, content}) => {
             <div className={'inset-0 absolute w-full h-screen  z-0 bg-no-repeat bg-cover bg-center'}
                  style={{backgroundImage: `url(${IslandBackground})`}}></div>
             <div className={'absolute left-10 translate-y-14 pointer-events-none'}>
-                <img src={Girl} alt={'Girl'} className={'size-96 animate-bounce object-contain'}/>
+                <img src={characterSrc} alt={characterAlt} className={'size-96 animate-bounce object-contain'}/>
             </div>
             {/* One short side-to-side shake when the screen opens: no flashing, no loop */}
             <motion.div className={'relative w-full h-full gap-3 flex flex-col content-center items-center justify-center rounded-lg  z-10 bg-center bg-cover bg-no-repeat'}

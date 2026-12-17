@@ -353,13 +353,18 @@ const GoatIslandGame = () => {
     }, []);
 
     const handleCreateKidProfile = useCallback(
-        ({ name, avatarId, emoji }) => {
+        ({ name, avatarId, emoji, selectedCharacter: chosenCharacter }) => {
+            const nextCharacter =
+                chosenCharacter === "male" || chosenCharacter === "female"
+                    ? chosenCharacter
+                    : selectedCharacter;
+            
             const created = buildKidProfile({
                 name,
                 avatarId,
                 emoji,
                 totalLandmarks: Landmarks.length,
-                selectedCharacter,
+                selectedCharacter: nextCharacter,
                 maxHints: MAX_HINTS,
             });
             const updated = [...profiles, created];
@@ -938,6 +943,7 @@ const GoatIslandGame = () => {
                             response={showImage}
                             nextQuestion={handleCorrectAnswerContinue}
                             content={content}
+                            selectedCharacter={selectedCharacter}
                         />
                     )}
                     {showRemainingAttempts && (
@@ -946,6 +952,7 @@ const GoatIslandGame = () => {
                             attempts={showRemainingAttempts}
                             close={() => setShowRemainingAttempts(null)}
                             content={content}
+                            selectedCharacter={selectedCharacter}
                         />
                     )}
                     {showHints && (

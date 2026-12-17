@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import femaleStationary from "../Islandgame-images/girl.png";
 import maleStationary from "../Islandgame-images/boy.png";
 
+// Replace these with the exact animals and icons/images used on Goat Island
 const ANIMAL_CHOICES = [
+  { id: "beaver", label: "Beaver", emoji: "🦫" },
+  { id: "bunny", label: "Bunny", emoji: "🐰" },
+  { id: "deer", label: "Deer", emoji: "🦌" },
   { id: "fox", label: "Fox", emoji: "🦊" },
-  { id: "bear", label: "Bear", emoji: "🐻" },
-  { id: "turtle", label: "Turtle", emoji: "🐢" },
-  { id: "eagle", label: "Eagle", emoji: "🦅" },
+  { id: "moose", label: "Moose", emoji: "🫎" },
+  { id: "raccoon", label: "Raccoon", emoji: "🦝" },
 ];
 
 const CHARACTER_CHOICES = [
@@ -31,7 +34,6 @@ export default function PlayerProfilesModal({
   const [step, setStep] = useState(initialStep);
   const [isAddingKid, setIsAddingKid] = useState(false);
   const [selectedAnimal, setSelectedAnimal] = useState(ANIMAL_CHOICES[0]);
-  const [kidName, setKidName] = useState("");
   const [selectedCharacter, setSelectedCharacter] = useState(
     defaultCharacter === "male" ? "male" : "female"
   );
@@ -49,16 +51,22 @@ export default function PlayerProfilesModal({
 
   const handleCreate = (e) => {
     e.preventDefault();
-    const cleanName = kidName.trim() || selectedAnimal.label;
+    const sameAnimalCount = profiles.filter(
+      (p) => p.avatarId === selectedAnimal.id
+    ).length;
+    const generatedName =
+      sameAnimalCount > 0
+        ? `${selectedAnimal.label} ${sameAnimalCount + 1}`
+        : selectedAnimal.label;
+
     onCreateProfile({
-      name: cleanName,
+      name: generatedName,
       avatarId: selectedAnimal.id,
       emoji: selectedAnimal.emoji,
       selectedCharacter,
     });
-    setKidName("");
     setSelectedAnimal(ANIMAL_CHOICES[0]);
-    setSelectedCharacter("female");
+    setSelectedCharacter(defaultCharacter === "male" ? "male" : "female");
     setIsAddingKid(false);
   };
 
@@ -136,7 +144,9 @@ export default function PlayerProfilesModal({
                       onClick={() => onSelectProfile(profile)}
                       className="w-full flex flex-col items-center cursor-pointer"
                     >
-                      <span className="text-4xl mb-1">{profile.emoji || "🦊"}</span>
+                      <span className="text-4xl mb-1">
+                        {profile.emoji || ANIMAL_CHOICES[0].emoji}
+                      </span>
                       <span className="font-bold text-base truncate max-w-full">
                         {profile.name}
                       </span>
@@ -226,10 +236,10 @@ export default function PlayerProfilesModal({
           <form onSubmit={handleCreate}>
             <h2 className="text-2xl font-bold mb-1">Make Your Player</h2>
             <p className="text-sm text-amber-800 mb-3">
-              1. Pick your animal &amp; name
+              1. Pick your animal
             </p>
 
-            <div className="grid grid-cols-4 gap-2 mb-3">
+            <div className="grid grid-cols-4 gap-2 mb-4">
               {ANIMAL_CHOICES.map((animal) => {
                 const picked = selectedAnimal.id === animal.id;
                 return (
@@ -244,20 +254,10 @@ export default function PlayerProfilesModal({
                     }`}
                   >
                     <span className="text-3xl">{animal.emoji}</span>
-                    <span className="text-xs font-bold mt-1">{animal.label}</span>
                   </button>
                 );
               })}
             </div>
-
-            <input
-              type="text"
-              value={kidName}
-              onChange={(e) => setKidName(e.target.value)}
-              placeholder={`Your name (optional, e.g. ${selectedAnimal.label})`}
-              maxLength={16}
-              className="w-full rounded-xl border-2 border-amber-500 bg-white px-4 py-2 text-center text-base font-bold mb-4"
-            />
 
             <p className="text-sm text-amber-800 mb-2">
               2. Choose your character

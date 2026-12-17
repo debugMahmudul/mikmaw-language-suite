@@ -23,6 +23,7 @@ import { useWordAudio } from "../../hooks/useWordAudio";
 import { CORRECT_ANSWER_SOUND } from "../wordAudio";
 import { GiPawPrint } from "react-icons/gi";
 import Boy from "../Islandgame-images/boy.png";
+import Girl from "../Islandgame-images/girl.png";
 import Scroll from "../Islandgame-images/DictionaryBackground.png";
 import IslandBackground from "../Islandgame-images/StartScreenBackground.png";
 import Dictionary from "./dictionary";

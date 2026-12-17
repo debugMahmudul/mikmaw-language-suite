@@ -1,18 +1,16 @@
-
-
 /* global cy, describe, it, expect */
 
 /* ---------------------------- GLOBAL CONSTANTS ---------------------------- */
 
-const APP_URL = "http://localhost:3421/mikmaw-language-suite";
+const APP_URL = "http://localhost:8801/mikmaw-language-suite";
 
 // Wide enough for the website's desktop layout (it switches at 1024 px).
 const DESKTOP_VIEWPORT = { width: 1280, height: 720 };
 
 // Where the character stands for each landmark (STAND_POINTS in GoatIslandGame.js), in % of the map.
 const STAND_POINTS = [
-    { x: 21.4, y: 41.6 }, // 0 Bread
-    { x: 70.7, y: 49.4 }, // 1 ChildrenArea
+    { x: 26.0, y: 39.5 }, // 0 Bread
+    { x: 75.1, y: 45.4 }, // 1 ChildrenArea
 ];
 
 // The first stand point is set directly, so it is exact.
@@ -29,9 +27,13 @@ const TEXT = {
     dictionaryTitle: "Island Dictionary",
     female: "Female",
     close: "Close",
+    noJustPlay: /no, just play/i,
 };
 
 const EXIT_DICTIONARY_BUTTON = '[aria-label="Exit dictionary"]';
+
+const playerToken = (options = {}) =>
+    cy.get('div.absolute[style*="translate(-50%, -100%)"]', options);
 
 /* ---------------------------- HELPER FUNCTIONS ---------------------------- */
 
@@ -51,9 +53,10 @@ function enterGoatIslandCharacterScreen() {
     cy.get('[data-cy="Play"]').should("be.visible").click();
     cy.get('[data-cy="select-goat-island"]').should("be.visible").click();
     cy.get('[data-cy="Start-Game"]').should("be.visible").click();
+    cy.contains("button", TEXT.noJustPlay).should("be.visible").click();
 
     cy.contains("button", TEXT.female, { timeout: 10000 }).should("be.visible");
-    cy.get('[data-cy="start-flag"]').should("be.visible");
+    cy.get('img[alt="Play Flag"]').should("be.visible");
 }
 
 /**
@@ -62,8 +65,8 @@ function enterGoatIslandCharacterScreen() {
 function startGameWithFemaleCharacter() {
     enterGoatIslandCharacterScreen();
     cy.contains("button", TEXT.female).click();
-    cy.get('[data-cy="start-flag"]').click();
-    cy.get('[data-cy="player-token"]').should("be.visible");
+    cy.get('img[alt="Play Flag"]').click();
+    playerToken().should("be.visible");
 }
 
 /**
@@ -83,7 +86,7 @@ function readTokenPosition($token) {
  * Waits until the player token is visible and standing at the given point (within the tolerance).
  */
 function expectTokenAt(point, tolerance, timeout = 4000) {
-    cy.get('[data-cy="player-token"]', { timeout })
+    playerToken({ timeout })
         .should("be.visible")
         .should(($token) => {
             const position = readTokenPosition($token);
@@ -109,12 +112,12 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
         enterGoatIslandCharacterScreen();
 
         cy.contains("button", TEXT.female).click();
-        cy.get('[data-cy="start-flag"]').click();
+        cy.get('img[alt="Play Flag"]').click();
 
         cy.get('[data-cy="landmark-0"]').should("be.visible");
         expectTokenAt(STAND_POINTS[0], START_TOLERANCE);
 
-        cy.get('[data-cy="streak-pill"]').should("contain", "Streak: 0/3");
+        cy.contains("Streak: 0/3").should("be.visible");
     });
 
     it("REQ-2: opens question on landmark click and hides the player token while active", () => {
@@ -122,7 +125,7 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
 
         cy.get('[data-cy="landmark-0"]').click();
         cy.get('[data-cy="answer-correct-option"]').should("be.visible");
-        cy.get('[data-cy="player-token"]').should("not.be.visible");
+        playerToken().should("not.be.visible");
     });
 
     it("REQ-3: handles a correct answer, increments streak, shows feedback modal, and resumes on continue", () => {
@@ -132,12 +135,12 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
         cy.get('[data-cy="answer-correct-option"]').click();
 
         cy.get('[data-cy="correct-popin"]').should("be.visible");
-        cy.get('[data-cy="player-token"]').should("not.be.visible");
-        cy.get('[data-cy="streak-pill"]').should("contain", "Streak: 1/3");
+        playerToken().should("not.be.visible");
+        cy.contains("Streak: 1/3").should("be.visible");
 
         cy.get('[data-cy="correct-continue-btn"]').click();
         cy.get('[data-cy="correct-popin"]').should("not.exist");
-        cy.get('[data-cy="player-token"]').should("be.visible");
+        playerToken().should("be.visible");
     });
 
     it("REQ-4: advances player token along segment 1 waypoints to STAND_POINTS[1] (70.7%, 49.4%)", () => {
@@ -154,7 +157,7 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
 
         // Build a 1-point streak first
         answerFirstQuestionCorrectly();
-        cy.get('[data-cy="streak-pill"]').should("contain", "Streak: 1/3");
+        cy.contains("Streak: 1/3").should("be.visible");
 
         // Wait until the token reaches landmark 1 and it becomes clickable
         // (the game marks a landmark that cannot be clicked yet with "cursor-not-allowed").
@@ -163,7 +166,7 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
 
         cy.get('[data-cy="landmark-1"]').click();
         cy.get('[data-cy="answer-option"]').first().click();
-        cy.get('[data-cy="streak-pill"]').should("contain", "Streak: 0/3");
+        cy.contains("Streak: 0/3").should("be.visible");
     });
 
     it("REQ-6: opens and closes the dictionary and save slots modals", () => {
@@ -174,9 +177,9 @@ describe("Goat Island Game - Requirements E2E Suite", () => {
         cy.get(EXIT_DICTIONARY_BUTTON).should("be.visible").click();
         cy.contains("h2", TEXT.dictionaryTitle).should("not.exist");
 
-        cy.get('[data-cy="open-save-slots-btn"]').click();
-        cy.get('[data-cy="save-slots-modal"]').should("be.visible");
+        cy.contains("button", /just playing/i).click();
+        cy.contains("h2", /who is playing\?/i).should("be.visible");
         cy.contains("button", TEXT.close).click();
-        cy.get('[data-cy="save-slots-modal"]').should("not.exist");
+        cy.contains("h2", /who is playing\?/i).should("not.exist");
     });
 });
